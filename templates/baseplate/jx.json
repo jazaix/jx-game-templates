@@ -1,0 +1,8 @@
+{
+  "slug": "baseplate",
+  "entry": "index.html",
+  "dir": "dist",
+  "build": "npm run build",
+  "config": {},
+  "starter": true
+}

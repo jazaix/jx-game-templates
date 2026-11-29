@@ -1,0 +1,16 @@
+# The game's local config (the addresses it talks to and a dev key). Never committed: `jx dev` writes it on every
+# start, and a published build gets its own from the platform, per address.
+jx.config.js
+# What `jx dev` keeps while it runs.
+.jx/
+
+# Build output: dist is what `jx push` ships, dist-e2e is a check build (`vite build --mode e2e`, never pushed).
+dist
+dist-e2e
+
+# Installed packages, as a folder or as a link to one.
+node_modules
+.vite/
+*.tsbuildinfo
+*.log
+.DS_Store

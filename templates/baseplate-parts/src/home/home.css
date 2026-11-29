@@ -1,0 +1,19 @@
+/* HOME's theme on the platform home page (jx-sdk-react src/home): the platform's own colours, black and green.
+   The page's defaults are another game's neon; a game sets its own through these variables. Flat: a solid Play
+   slab with a black label, no gradient and no glow. */
+.jxh.bp-home {
+  --jxh-bg: #05070b;
+  --jxh-ink: #ededed;
+  --jxh-dim: rgba(237, 237, 237, 0.62);
+  --jxh-line: rgba(34, 197, 94, 0.18);
+  --jxh-card: rgba(11, 11, 12, 0.72);
+  --jxh-accent: #22c55e;
+  --jxh-accent-2: #3fb950;
+  --jxh-glow: rgba(34, 197, 94, 0);
+}
+.jxh.bp-home .jxg-btn.jxh-play {
+  color: #000000;
+  background: #22c55e;
+  box-shadow: none;
+}
+.jxh.bp-home .jxg-btn.jxh-play:hover:not(:disabled) { background: #3fb950; filter: none; }

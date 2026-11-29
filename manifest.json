@@ -1,0 +1,28 @@
+{
+  "name": "jazaix-game-templates",
+  "version": "0.1.0",
+  "platform": "0.6.0",
+  "templates": [
+    {
+      "name": "baseplate",
+      "label": "Baseplate",
+      "description": "A floor, a sky and a spawn pad: walk around, see everyone else in the room and chat.",
+      "path": "templates/baseplate",
+      "variants": []
+    },
+    {
+      "name": "baseplate-parts",
+      "label": "Baseplate with parts",
+      "description": "The Baseplate with a few parts already placed in the world (boxes, a platform, a ramp and a wall) to build from.",
+      "path": "templates/baseplate-parts",
+      "variants": ["parts"]
+    },
+    {
+      "name": "baseplate-script",
+      "label": "Baseplate with a room script",
+      "description": "The Baseplate with a room script: game code that runs once per room on the platform, the one place for a clock, scores or rounds.",
+      "path": "templates/baseplate-script",
+      "variants": ["room-script"]
+    }
+  ]
+}

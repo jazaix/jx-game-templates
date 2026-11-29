@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- First paint is the loading screen's black, never the browser's white. Inline, before any script. -->
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#05070b" />
+    <style>html, body { margin: 0; background: #05070b; } #home-root:empty { min-height: 100vh; }</style>
+    <script>
+      // A GAME LINK (a room, a portal launch code) goes to /game with the same query and hash, BEFORE anything renders:
+      // a forwarded visit never paints HOME. Never from /game itself (a host that falls back to this file there would
+      // loop). A seat, a token or a name never rides along: dropped from every forward, and from HOME's own URL.
+      // src/shared/routes.ts homeForward is the same rule: change one, change the other.
+      (function () { var q = new URLSearchParams(location.search), dirty = false;
+        ['token', 'seat', 'name'].forEach(function (k) { if (q.has(k)) { q.delete(k); dirty = true; } });
+        var s = dirty ? (q.toString() ? '?' + q.toString() : '') : location.search;
+        var atGame = /^\/game\/*$/.test(location.pathname);
+        if (!atGame && ['room', 'launch'].some(function (k) { return q.has(k); }))
+          return location.replace('/game' + s + location.hash);
+        if (dirty) history.replaceState(null, '', location.pathname + s + location.hash); })();
+    </script>
+    <!-- THE PAGE ON A PHONE: the viewport is pinned here, before the bundle (the platform's installJxMobilePage
+         re-applies it at boot and stops double-tap zoom). The web-app metas and the manifest make "Add to Home Screen"
+         open the game full screen on an iPhone, which has no page Fullscreen API. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="%GAME_TITLE%" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- The title and the description come from src/shared/game.ts (the platform's Vite plugin fills the placeholders). -->
+    <title>%GAME_TITLE%</title>
+    <meta name="description" content="%GAME_TAGLINE%" />
+    <!-- THE ICON, INLINE (src/shared/icon.svg): a favicon FILE is fetched lazily by the browser, after Play, and the
+         rule is 0 requests after Play. -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwNTA3MGIiLz48cGF0aCBkPSJNMzIgMTYgNTYgMzAgMzIgNDQgOCAzMHoiIGZpbGw9IiMyMmM1NWUiLz48cGF0aCBkPSJNOCAzMHY2bDI0IDE0IDI0LTE0di02TDMyIDQ0eiIgZmlsbD0iIzE1ODAzZCIvPjxwYXRoIGQ9Ik0zMiAyMyA0NCAzMCAzMiAzNyAyMCAzMHoiIGZpbGw9IiMwNTA3MGIiIG9wYWNpdHk9Ii4zNSIvPjwvc3ZnPg==" />
+  </head>
+  <body>
+    <!-- HOME: the platform's 2D landing page (src/home/main.tsx). No canvas, no WebGL; the game is /game (game.html). -->
+    <div id="home-root"></div>
+    <!-- The game's config (gameSlug, gameKey and the platform's addresses), loaded before the bundle. Locally it is the
+         git-ignored jx.config.js beside this file; on a published host the platform generates it. Never bundled. -->
+    <script src="/jx.config.js"></script>
+    <script type="module" src="/src/home/main.tsx"></script>
+  </body>
+</html>
