@@ -104,10 +104,33 @@ function walk(dir, out = []) {
 const problems = [];
 const report = (file, line, why) => problems.push(`${file}${line ? `:${line}` : ''}: ${why}`);
 
-// 1. Content rules, every text file. A file that is not text is refused: a template is code and words.
+/**
+ * THE GAME'S PICTURES are the one kind of file that is not text (owner 2026-11-30: "the game repo owns all game
+ * content"): a PNG, JPEG, WebP or GIF in a template's public/jx/ (jx.json files.picturesDir), small, and what its name
+ * says it is (the file's own first bytes).
+ */
+const PICTURE_FILE = /^templates\/[a-z0-9-]+\/public\/jx\/[a-z0-9-]+\.(png|jpe?g|webp|gif)$/;
+const PICTURE_MAX_BYTES = 100 * 1024;
+function pictureProblem(file) {
+  const b = readFileSync(join(ROOT, file));
+  const ext = file.slice(file.lastIndexOf('.') + 1);
+  const is = {
+    png: b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+    jpg: b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+    webp: b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP',
+    gif: /^GIF8[79]a$/.test(b.toString('ascii', 0, 6)),
+  };
+  if (!is[ext === 'jpeg' ? 'jpg' : ext]) return `not a ${ext.toUpperCase()} file (its first bytes say otherwise)`;
+  if (b.length > PICTURE_MAX_BYTES) return `${Math.ceil(b.length / 1024)} KB: a template's picture is at most ${PICTURE_MAX_BYTES / 1024} KB (plain shapes)`;
+  return '';
+}
+
+// 1. Content rules, every text file. A file that is not text is refused (a template is code and words), except the
+// game's pictures in public/jx/.
 const files = walk(ROOT).map((p) => relative(ROOT, p).split('\\').join('/'));
 for (const file of files) {
-  if (!TEXT.test(file)) { report(file, 0, 'not a text file this check reads (a template holds code and words only)'); continue; }
+  if (PICTURE_FILE.test(file)) { const why = pictureProblem(file); if (why) report(file, 0, why); continue; }
+  if (!TEXT.test(file)) { report(file, 0, 'not a text file this check reads (a template holds code and words, and its pictures in public/jx/)'); continue; }
   const lines = readFileSync(join(ROOT, file), 'utf8').split('\n');
   lines.forEach((line, i) => {
     // An inline picture (a data: address in base64) is read as what it holds, not as a long string.
@@ -189,6 +212,31 @@ function templateRules(name, shown, at, jx, pkg) {
   if ('$schema' in jx) bad('jx.json', '"$schema" names a platform\'s address: jx settings pull writes it for the platform a developer uses');
   const files = jx.files ?? {};
   if (files.page !== 'index.html' || files.dist !== 'dist' || files.icon !== 'src/shared/icon.svg') bad('jx.json', 'files must be { "page": "index.html", ["roomScript": "src/room-script/main.ts",] "icon": "src/shared/icon.svg", "dist": "dist" }');
+  // the game's content in the repo (owner 2026-11-30): each picture and the levels file jx.json names is there, inside
+  // the template, and a picture is in files.picturesDir (public/jx), where jx pictures puts it
+  const named = [];
+  for (const k of ['thumbnail', 'thumbnailLight', 'mark', 'shareCard']) if (files[k] !== undefined) named.push([`files.${k}`, files[k], true]);
+  if (files.hero !== undefined) {
+    const list = typeof files.hero === 'string' ? [files.hero] : Array.isArray(files.hero) ? files.hero : null;
+    if (!list || list.length > 16) bad('jx.json', 'files.hero is one picture path or a list of at most 16');
+    else list.forEach((h, i) => named.push([`files.hero[${i}]`, h, true]));
+  }
+  if (files.levels !== undefined) named.push(['files.levels', files.levels, false]);
+  if (named.length && files.picturesDir !== 'public/jx') bad('jx.json', 'files.picturesDir is "public/jx" (where jx pictures puts a picture, served by the build too)');
+  for (const [key, rel, isPicture] of named) {
+    if (typeof rel !== 'string' || rel.split('/').includes('..') || rel.startsWith('/')) { bad('jx.json', `${key} is a path inside the template, with no ".."`); continue; }
+    if (isPicture && !PICTURE_FILE.test(`${shown}/${rel}`)) bad('jx.json', `${key} names ${rel}: a picture is a .png, .jpg, .webp or .gif file in public/jx/`);
+    else if (!isPicture && !/\.json$/.test(rel)) bad('jx.json', `${key} names ${rel}: the levels file is a .json file`);
+    else if (!existsSync(at(rel))) bad('jx.json', `${key} names ${rel}, which is not there`);
+  }
+  if (files.levels !== undefined && existsSync(at(files.levels))) {
+    let lv = null;
+    try { lv = JSON.parse(read(files.levels)); } catch { lv = null; }
+    const ok = lv && typeof lv === 'object' && lv.plan && typeof lv.plan === 'object' && ['order', 'random'].includes(lv.plan.mode)
+      && Array.isArray(lv.plan.order) && Array.isArray(lv.plan.off) && typeof lv.plan.first === 'string' && lv.levels && typeof lv.levels === 'object' && !Array.isArray(lv.levels);
+    if (!ok) bad(files.levels, 'the level plan is { "plan": { "mode": "order", "first": "random", "order": [...], "off": [] }, "levels": { "<id>": {} } }');
+    if (st?.gameLoop?.levels !== undefined || st?.gameLoop?.plan !== undefined) bad('jx.json', 'the levels are said twice: files.levels and settings.gameLoop (which keeps only "values")');
+  }
   const hasScript = existsSync(at('src/room-script/main.ts'));
   if (hasScript ? files.roomScript !== 'src/room-script/main.ts' : files.roomScript !== undefined) bad('jx.json', hasScript ? 'files.roomScript must name src/room-script/main.ts' : 'files.roomScript names a room script this template does not have');
   // the icon: square, small, plain shapes; and no icon written into a page by hand (the plugin inlines files.icon)
