@@ -21,10 +21,11 @@ exactly that version.
 ## What every template shows
 
 - `jx.json` is the one settings file: `slug` (the permanent id), `settings` (name, tagline, description, emoji, room
-  size, watchers, keepPlaying, crewRoomAt, the board's columns, liveBranch) and `files` (page, room script, icon,
-  built folder). `$schema` is a platform's address, so no template has it: `jx settings pull` writes it.
+  size, watchers, keepPlaying, crewRoomAt, howToPlay, the board's columns, liveBranch) and `files` (page, room script,
+  icon, built folder). Every template sets the five that `jx checklist` asks for ("Game settings in jx.json": name,
+  tagline, roomSize, watchers, howToPlay), so a new game starts with that item done (`test/settings.test.mjs`). `$schema` is a platform's address, so no template has it: `jx settings pull` writes it.
 - The game's repo owns all of its content (owner 2026-11-30): settings, pictures and levels. The Jazaix Starter shows
-  the whole rule: the full `settings` block (tags, maturity, whoCanPlay, howToPlay too), its pictures as files in
+  the whole rule: the full `settings` block (tags, maturity, whoCanPlay too), its pictures as files in
   `public/jx/` (`files.thumbnail`, `files.mark`, `files.hero` as a list, `files.picturesDir`) and its level plan in
   `jx/levels.json` (`files.levels`). Studio shows them read-only; the Name (and the slug, the game's id) are Studio's.
   `jx pictures <kind> <file>` puts a picture in the repo, and `jx settings pull` moves an existing game's values in.

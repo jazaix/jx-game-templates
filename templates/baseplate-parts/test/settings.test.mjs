@@ -15,6 +15,11 @@ test('jx.json: the slug, the settings players read, the key files', () => {
   assert.equal(jx.slug ?? GAME_SLUG, GAME_SLUG, 'jx.json slug and GAME_SLUG (src/shared/game.ts) are one name');
   assert.ok(jx.settings?.name?.trim(), 'settings.name: the name players read (the page title)');
   assert.ok(jx.settings?.tagline?.trim(), 'settings.tagline: one line under the name');
+  // the settings every game sets (jx checklist "Game settings in jx.json": name, tagline, roomSize, watchers, howToPlay)
+  assert.ok(Number.isInteger(jx.settings.roomSize) && jx.settings.roomSize > 0, 'settings.roomSize: players in one room');
+  assert.ok(Number.isInteger(jx.settings.watchers) && jx.settings.watchers >= 0, 'settings.watchers: watchers in one room');
+  assert.ok(Array.isArray(jx.settings.howToPlay) && jx.settings.howToPlay.length > 0 && jx.settings.howToPlay.length <= 6, 'settings.howToPlay: one to six lines, the game page\'s How to play');
+  for (const line of jx.settings.howToPlay) assert.ok(typeof line === 'string' && line.trim() && line.length <= 160, `settings.howToPlay: "${line}" is one line of at most 160 characters`);
   assert.equal(jx.settings.keepPlaying, false, 'settings.keepPlaying: off until the game has crew to keep a room playing');
   assert.equal(jx.settings.liveBranch, 'main', 'settings.liveBranch: jx publish live publishes main');
   assert.equal(jx.entry, undefined, 'files.page, not the older entry');
