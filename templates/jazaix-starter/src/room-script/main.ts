@@ -16,7 +16,7 @@
 // verified account id, or null), this.keepPlaying(), this.log(...), this.endRound(), this.room.now() (room time).
 // No Node API, no Date.now() (this.room.now()), no Math.random(), no timer: deadlines are numbers on `this`. A method
 // that throws loses its own work, so bad input is dropped, never thrown on.
-import { JxRoomScript, defineJxBoard } from '@jazaix/jx-sdk/room-script';
+import { JxRoomScript, defineJxBoard, type JxRoundRecord } from '@jazaix/jx-sdk/room-script';
 import { ROOM_STATE, ROOM_SYNC } from '../shared/room-events.ts';
 
 /** This script's build, compared by the page's handshake when it knows its own (null: no comparison). */
@@ -35,15 +35,6 @@ export const STRETCH_SECONDS = 600;
 /** The answer to an ask, and the joiner's catch-up: the same picture of the room. */
 export function roomPicture(players: number, kept: boolean): { players: number; build: string; kept: boolean } {
   return { players, build: SCRIPT_BUILD, kept };
-}
-
-/** A record for the all-time board, as the platform posts it. */
-export interface StarterRoundRecord {
-  roundId: string;
-  endedAt: number;
-  metrics: typeof BOARD.metrics;
-  rank: string | null;
-  players: { playerId: string; metrics: { seconds: number } }[];
 }
 
 export default class StarterRoom extends JxRoomScript {
@@ -85,9 +76,9 @@ export default class StarterRoom extends JxRoomScript {
     if (this.stretch >= STRETCH_SECONDS) this.endRound();
   }
 
-  onRoundEnd(): StarterRoundRecord | null {
+  onRoundEnd(): JxRoundRecord | null {
     // Only players with a verified account are on the board (a guest plays, but has no board id).
-    const players: StarterRoundRecord['players'] = [];
+    const players: JxRoundRecord['players'] = [];
     for (const [conn, s] of this.seconds) {
       const playerId = this.playerIdOf(conn);
       if (playerId && s >= 1) players.push({ playerId, metrics: { seconds: Math.round(s) } });
@@ -96,7 +87,8 @@ export default class StarterRoom extends JxRoomScript {
     this.seconds = new Map(this.players.map((p) => [p, 0]));
     this.stretch = 0;
     if (players.length === 0) return null;
-    return { roundId: `stretch-${now}`, endedAt: now, metrics: BOARD.metrics, rank: BOARD.rank, players };
+    // the record the platform posts to the board: the board's metrics and rank, and each player's numbers
+    return { roundId: `stretch-${now}`, endedAt: now, metrics: BOARD.metrics.map((m) => ({ ...m })), rank: BOARD.rank ?? 'seconds', players };
   }
 
   getSnapshot() {
