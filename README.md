@@ -20,14 +20,23 @@ template pins the platform packages (`@jazaix/jx-sdk`, `@jazaix/jx-sdk-react`) a
 
 - **`jx create my-game`** asks which template to start from (on a terminal), or takes `--template <name>`. The `jx`
   you have carries a pinned copy of this set; `jx create` never downloads a template.
-- **By hand:** copy a template's folder, rename it, set the name in its `package.json`, `jx.json` and
-  `src/shared/game.ts`, then `npm install` and `npm test`.
+- **By hand:** copy a template's folder (its `.npmrc` too), rename it, set the name in its `package.json`, `jx.json`
+  and `src/shared/game.ts`, then `npm install` (after `jx login`) and `npm test`.
+
+## How the platform packages install
+
+`package.json` pins `@jazaix/jx-sdk` and `@jazaix/jx-sdk-react` by plain version, the same text on every machine and
+every platform: never a path, never an address. npm finds them on the platform you use: `jx login` (and `jx use`)
+writes one line in your npm config, `@jazaix:registry=<your platform>/api/npm/`, so switching platforms never changes a
+game's pins. Each template's `.npmrc` says `omit-lockfile-registry-resolved=true`, so `package-lock.json` names no
+address either. `jx install` does the same install and says what is wrong when it cannot (a version only a local
+platform has, a platform that does not answer).
 
 ## Running a template's tests
 
 ```bash
 cd templates/baseplate
-npm install
+npm install        # after jx login (or: jx install)
 npm test
 ```
 

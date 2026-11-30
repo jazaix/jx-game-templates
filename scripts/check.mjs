@@ -14,7 +14,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_LINES = 250;
 const VERSION = '0.1.0';
 const NAME = 'jazaix-game-templates';
-const TEXT = /\.(md|json|mjs|cjs|js|jsx|ts|tsx|html?|css|svg|txt|ya?ml)$|(^|\/)\.gitignore$/i;
+const TEXT = /\.(md|json|mjs|cjs|js|jsx|ts|tsx|html?|css|svg|txt|ya?ml)$|(^|\/)\.(gitignore|npmrc)$/i;
 const PLATFORM_SCOPE = '@jazaix/';
 
 /**
@@ -131,7 +131,14 @@ for (const name of names) {
   const at = (p) => join(templatesDir, name, p);
   const shown = `templates/${name}`;
   if (!/^[a-z][a-z0-9-]*$/.test(name)) report(shown, 0, 'a template folder name is lowercase letters, digits and dashes');
-  for (const need of ['package.json', 'jx.json', 'README.md', 'index.html', 'src/shared/game.ts']) if (!existsSync(at(need))) report(`${shown}/${need}`, 0, 'missing');
+  for (const need of ['package.json', 'jx.json', 'README.md', 'index.html', 'src/shared/game.ts', '.npmrc']) if (!existsSync(at(need))) report(`${shown}/${need}`, 0, 'missing');
+  // .npmrc: no tarball address in package-lock.json, and no registry named here (the user's npm config names the
+  // platform for @jazaix: `jx login` writes it), so the game installs the same way on every machine and platform
+  if (existsSync(at('.npmrc'))) {
+    const rc = readFileSync(at('.npmrc'), 'utf8');
+    if (!/^\s*omit-lockfile-registry-resolved\s*=\s*true\s*$/m.test(rc)) report(`${shown}/.npmrc`, 0, 'must say omit-lockfile-registry-resolved=true (no address in the lockfile)');
+    if (/registry\s*=/.test(rc)) report(`${shown}/.npmrc`, 0, 'names a registry: the platform comes from the user\'s npm config, never from the game');
+  }
   const tests = existsSync(at('test')) ? readdirSync(at('test')).filter((f) => f.endsWith('.test.mjs')) : [];
   if (tests.length === 0) report(`${shown}/test`, 0, 'no tests (test/*.test.mjs)');
   let pkg = null;
