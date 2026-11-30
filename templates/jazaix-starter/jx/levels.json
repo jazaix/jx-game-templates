@@ -1,0 +1,4 @@
+{
+  "plan": { "mode": "order", "first": "jazaix-starter", "order": ["jazaix-starter"], "off": [] },
+  "levels": { "jazaix-starter": {} }
+}
