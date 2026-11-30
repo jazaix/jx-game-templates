@@ -8,9 +8,9 @@ import { defineJxRemoteScriptEvents } from '@jazaix/jx-sdk';
 
 /** name -> type byte. C = the page, S = the room script. */
 export const ROOM_EVENT_BYTES = Object.freeze({
-  catchup: 0x42,         // S -> C   { players, build }   the joiner's catch-up (platform)
+  catchup: 0x42,         // S -> C   { players, build, kept }   the joiner's catch-up (platform)
   'room:sync': 0x60,     // C -> S   {}                   ask for the room's state (the loading gate asks until answered)
-  'room:state': 0x70,    // S -> one { players, build }   the answer
+  'room:state': 0x70,    // S -> one { players, build, kept }   the answer
 } as const);
 
 export type RoomEventName = keyof typeof ROOM_EVENT_BYTES;

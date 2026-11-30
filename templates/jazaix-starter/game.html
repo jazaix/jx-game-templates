@@ -17,12 +17,12 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="%GAME_TITLE%" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <!-- The title and the description come from src/shared/game.ts (the platform's Vite plugin fills the placeholders). -->
+    <!-- The title and the description come from jx.json (settings.name and settings.tagline): the platform's Vite plugin
+         fills the placeholders at build and in jx dev. -->
     <title>%GAME_TITLE%</title>
     <meta name="description" content="%GAME_TAGLINE%" />
-    <!-- THE ICON, INLINE (src/shared/icon.svg): a favicon FILE is fetched lazily by the browser, after Play, and the
-         rule is 0 requests after Play. -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwNTA3MGIiLz48cGF0aCBkPSJNMzIgMTYgNTYgMzAgMzIgNDQgOCAzMHoiIGZpbGw9IiMyMmM1NWUiLz48cGF0aCBkPSJNOCAzMHY2bDI0IDE0IDI0LTE0di02TDMyIDQ0eiIgZmlsbD0iIzE1ODAzZCIvPjxwYXRoIGQ9Ik0zMiAyMyA0NCAzMCAzMiAzNyAyMCAzMHoiIGZpbGw9IiMwNTA3MGIiIG9wYWNpdHk9Ii4zNSIvPjwvc3ZnPg==" />
+    <!-- THE ICON: jx.json files.icon (src/shared/icon.svg). The plugin inlines it here as a data: address at build,
+         so nothing is fetched after Play. Never write an icon link by hand. -->
   </head>
   <body>
     <div id="root"></div>

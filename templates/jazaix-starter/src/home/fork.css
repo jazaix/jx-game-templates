@@ -1,0 +1,37 @@
+/* The Fork block under the Jazaix Starter's home (fork.tsx). The platform's own look: black and green, flat, no glow. */
+.bp-fork {
+  box-sizing: border-box;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 16px 48px;
+  color: #ededed;
+  background: #05070b;
+  font-family: inherit;
+  text-align: center;
+}
+.bp-fork-title { margin: 0 0 8px; font-size: 20px; font-weight: 700; }
+.bp-fork-text { margin: 0 0 20px; color: rgba(237, 237, 237, 0.62); line-height: 1.5; }
+.bp-fork-link {
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 8px;
+  color: #000000;
+  background: #22c55e;
+  font-weight: 700;
+  text-decoration: none;
+}
+.bp-fork-link:hover { background: #3fb950; }
+.bp-fork-command {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 16px auto 0;
+  padding: 10px 14px;
+  overflow-x: auto;
+  border: 1px solid rgba(34, 197, 94, 0.18);
+  border-radius: 8px;
+  color: #ededed;
+  background: rgba(11, 11, 12, 0.72);
+  font: 14px ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}

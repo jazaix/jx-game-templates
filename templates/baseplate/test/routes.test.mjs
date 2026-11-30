@@ -81,7 +81,7 @@ test('the host\'s page rules are the platform\'s: /game is game.html, the .html 
   assert.equal(JX_HOME_PATH, HOME_PATH);
 });
 
-test('both pages: black first paint before any script, the config before the bundle, one inline icon, no SDK file', () => {
+test('both pages: black first paint before any script, the config before the bundle, no icon by hand, no SDK file', () => {
   const [home, game] = [read('index.html'), read('game.html')];
   for (const [name, html] of [['index.html', home], ['game.html', game]]) {
     const head = html.slice(html.indexOf('<head>'), html.indexOf('</head>'));
@@ -93,13 +93,10 @@ test('both pages: black first paint before any script, the config before the bun
     assert.ok(html.indexOf('<script src="/jx.config.js"></script>') > 0, `${name}: loads /jx.config.js`);
     assert.ok(html.indexOf('<script src="/jx.config.js"></script>') < html.indexOf('<script type="module"'), `${name}: the config loads before the bundle`);
     assert.doesNotMatch(html.replace(/<!--[\s\S]*?-->/g, ''), /jx-sdk\.js/, `${name}: the SDK is bundled, never a separate file`);
-    assert.match(html, /<title>%GAME_TITLE%<\/title>/, `${name}: the title comes from game.ts`);
-    assert.doesNotMatch(html, /rel="icon"[^>]*href="\//, `${name}: no favicon file (it would be fetched after Play)`);
+    assert.match(html, /<title>%GAME_TITLE%<\/title>/, `${name}: the title comes from jx.json (the plugin fills it)`);
+    assert.match(html, /<meta name="description" content="%GAME_TAGLINE%" \/>/, `${name}: the description comes from jx.json`);
+    assert.doesNotMatch(html.replace(/<!--[\s\S]*?-->/g, ''), /rel="(icon|shortcut icon|apple-touch-icon)"/, `${name}: no icon by hand (the plugin inlines jx.json files.icon at build)`);
   }
-  const icon = (html) => (html.match(/<link rel="icon"[^>]*href="(data:image\/svg\+xml;base64,[^"]+)"/) || [])[1];
-  assert.ok(icon(home), 'an inline SVG icon');
-  assert.equal(icon(home), icon(game), 'the same icon on both pages');
-  assert.equal(Buffer.from(icon(home).split(',')[1], 'base64').toString('utf8'), read('src/shared/icon.svg').trim(), 'the inline icon is src/shared/icon.svg');
   assert.match(home, /src="\/src\/home\/main\.tsx"/);
   assert.match(game, /src="\/src\/main\.tsx"/);
 });

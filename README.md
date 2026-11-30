@@ -8,26 +8,52 @@ own folder, with its own tests and README.
 
 | Template | `jx create` | What it is |
 |---|---|---|
+| `jazaix-starter` | Jazaix Starter (`--from starter`) | **the reference game**: the Baseplate with a room script that keeps the room and its board, and every canonical pattern of the platform. Also published on the playground, unlisted, to be forked |
 | `baseplate` | Baseplate (`--template baseplate`) | a floor, a sky and a spawn pad: walk around, see everyone else in the room and chat |
 | `baseplate-parts` | Baseplate with parts (`--template baseplate-parts`) | the Baseplate with a few parts already placed in the world to build from |
-| `baseplate-script` | Baseplate with a room script (`--template baseplate-script`) | the Baseplate with a room script: game code that runs once per room on the platform |
 
 `manifest.json` lists them with this set's version, the platform version every template pins (`platform`), and each
-one's name, label, description and variants (`parts`, `room-script`: what the template adds to the Baseplate). Every
-template pins the platform packages (`@jazaix/jx-sdk`, `@jazaix/jx-sdk-react`) at exactly that version.
+one's name, label, description, aliases (`starter` and the older `baseplate-script` name the Jazaix Starter) and
+variants (`parts`, `room-script`: what the template adds to the Baseplate). Every template pins the platform packages
+(`@jazaix/jx-sdk`, `@jazaix/jx-sdk-react`, and the jx command as `jazaix`, `npm:@jazaix/jazaix@<version>`) at
+exactly that version.
+
+## What every template shows
+
+- `jx.json` is the one settings file: `slug` (the permanent id), `settings` (name, tagline, description, emoji, room
+  size, watchers, keepPlaying, crewRoomAt, the board's columns, liveBranch) and `files` (page, room script, icon,
+  built folder). `$schema` is a platform's address, so no template has it: `jx settings pull` writes it.
+- An icon at `src/shared/icon.svg`, square and readable at 16 px. The build inlines it: no icon in the HTML by hand.
+- The name and tagline come from `jx.json` through `import { game } from 'virtual:jx-game'`, and `%GAME_TITLE%` in
+  the pages is filled by the platform's Vite plugin. No constant holds them.
+- The room script (Jazaix Starter) is a `JxRoomScript` class at `src/room-script/main.ts` that exports its `BOARD` and
+  reads `this.keepPlaying()`.
+- HOME is `<JxGameHome>`: the platform's values (name, mark, hero, board, room size) first, the game's own as the
+  fallback.
+- The README's flow: `jx create`, `jx dev`, `jx publish preview` (and `--branch`), merge to `main`, `jx publish live`;
+  `jx settings set` and `pull`; `jx pictures`; `jx upgrade`.
 
 ## How they get into a game
 
 - **`jx create my-game`** asks which template to start from (on a terminal), or takes `--template <name>`. The `jx`
   you have carries a pinned copy of this set; `jx create` never downloads a template.
-- **By hand:** copy a template's folder, rename it, set the name in its `package.json`, `jx.json` and
-  `src/shared/game.ts`, then `npm install` and `npm test`.
+- **By hand:** copy a template's folder (its `.npmrc` too), rename it, set the slug in its `package.json`, `jx.json`
+  and `src/shared/game.ts` (and the name in `jx.json` settings), then `npm install` (after `jx login`) and `npm test`.
+
+## How the platform packages install
+
+`package.json` pins `@jazaix/jx-sdk` and `@jazaix/jx-sdk-react` by plain version, the same text on every machine and
+every platform: never a path, never an address. npm finds them on the platform you use: `jx login` (and `jx use`)
+writes one line in your npm config, `@jazaix:registry=<your platform>/api/npm/`, so switching platforms never changes a
+game's pins. Each template's `.npmrc` says `omit-lockfile-registry-resolved=true`, so `package-lock.json` names no
+address either. `jx install` does the same install and says what is wrong when it cannot (a version only a local
+platform has, a platform that does not answer).
 
 ## Running a template's tests
 
 ```bash
 cd templates/baseplate
-npm install
+npm install        # after jx login (or: jx install)
 npm test
 ```
 
@@ -39,11 +65,17 @@ node scripts/check.mjs
 
 It needs no dependencies and fails on a template missing from the manifest (or listed without a folder), a template
 without tests or a README, platform packages not pinned at the set's platform version, a package named by a path,
-em and en dashes, web addresses other than the dev server on your own computer, IP addresses, internal host names,
+em and en dashes, web addresses other than the dev server on your own computer (and this repository's own public
+address, for the Jazaix Starter's Fork link), IP addresses, internal host names,
 paths on a machine, email addresses, game keys and anything that looks like a key or token. A publisher can add a
 private list of extra banned patterns, kept out of this repo: put one regular expression per line in a file and pass
 its path in `JX_CHECK_DENYLIST` (or keep it at `.private/denylist.txt`, which git ignores). Add `--require-denylist`
 to fail when that list is missing.
+
+It also holds the reference patterns above in every template: the `jx.json` settings and files blocks (no older
+`entry` or `dir`, no `$schema` address), a square icon and no icon in the HTML by hand, `%GAME_TITLE%` in both pages,
+no `GAME_TITLE` or `GAME_TAGLINE` constant and `virtual:jx-game` in the two entries, the room script as a class with
+its board and `this.keepPlaying()`, the jx command pinned by alias, and the flow in each README.
 
 ## Licence
 

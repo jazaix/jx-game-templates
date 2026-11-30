@@ -1,5 +1,5 @@
 {
-  "name": "baseplate-script",
+  "name": "jazaix-starter",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -11,10 +11,10 @@
     "@fails-components/webtransport-transport-http3-quiche": true
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "jazaix dev",
     "build": "tsc -p tsconfig.app.json --noEmit && vite build",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
-    "test": "node --max-old-space-size=2048 --test 'test/**/*.test.mjs'"
+    "test": "node --max-old-space-size=2048 --test --test-concurrency=2 'test/**/*.test.mjs'"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.11.2",
@@ -32,6 +32,7 @@
     "@types/three": "0.157.2",
     "@vitejs/plugin-react": "^4.3.1",
     "csstype": "3.2.3",
+    "jazaix": "npm:@jazaix/jazaix@0.6.0",
     "typescript": "^5.5.3",
     "vite": "^6.4.4"
   }
