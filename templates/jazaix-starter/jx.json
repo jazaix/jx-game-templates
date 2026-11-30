@@ -1,0 +1,35 @@
+{
+  "slug": "jazaix-starter",
+  "settings": {
+    "name": "Jazaix Starter",
+    "tagline": "The game every Jazaix game starts from. Play it, then fork it and make it yours.",
+    "description": "The Jazaix Starter: a floor, a sky, a spawn pad, chat and a room script that keeps the room and its board. Every canonical pattern of the platform in one small game, made to be forked: run jx create mygame --from starter and build your own.",
+    "emoji": "🧱",
+    "visibility": "unlisted",
+    "roomSize": 16,
+    "watchers": 4,
+    "keepPlaying": false,
+    "crewRoomAt": 6,
+    "leaderboard": {
+      "columns": [
+        {
+          "key": "seconds",
+          "label": "Time here",
+          "agg": "sum",
+          "format": "time"
+        }
+      ],
+      "rank": "seconds"
+    },
+    "liveBranch": "main"
+  },
+  "files": {
+    "page": "index.html",
+    "roomScript": "src/room-script/main.ts",
+    "icon": "src/shared/icon.svg",
+    "dist": "dist"
+  },
+  "build": "npm run build",
+  "dev": "vite",
+  "starter": true
+}

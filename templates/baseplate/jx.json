@@ -1,8 +1,22 @@
 {
   "slug": "baseplate",
-  "entry": "index.html",
-  "dir": "dist",
+  "settings": {
+    "name": "Baseplate",
+    "tagline": "A big floor, a sky and a spawn pad. Walk around, meet people, say hello.",
+    "description": "A floor, a sky and a spawn pad: walk around, see everyone else in the room and chat. A Jazaix starter game.",
+    "emoji": "🟩",
+    "roomSize": 16,
+    "watchers": 4,
+    "keepPlaying": false,
+    "crewRoomAt": 6,
+    "liveBranch": "main"
+  },
+  "files": {
+    "page": "index.html",
+    "icon": "src/shared/icon.svg",
+    "dist": "dist"
+  },
   "build": "npm run build",
-  "config": {},
+  "dev": "vite",
   "starter": true
 }

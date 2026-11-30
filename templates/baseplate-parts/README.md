@@ -1,7 +1,7 @@
 # Baseplate Parts
 
 The Jazaix starter game with a few parts on it: two boxes, a wall, and a ramp up to a platform. It is the second
-bootstrap game: the one that shows how objects go into a world, and the one made to be published with `jx push`.
+bootstrap game: the one that shows how objects go into a world, and the one made to be published with `jx publish`.
 
 It is the starter (`../baseplate`) plus one filled-in file, `src/world/parts.ts`. Everything else is the starter's
 code, byte for byte, and a test keeps it that way.
@@ -16,7 +16,7 @@ is answered yes: the CLI packs this file beside the starter.
 | Everything the starter has: a 200 m floor, a daylight sky, one spawn pad, your saved avatar, a look-around camera with zoom, everyone else in the room with nameplates and chat bubbles, the platform HUD (minimap and the big map on M included), the platform's chime when someone joins, a home page with PLAY | Weapons or tools |
 | Five parts you can walk around, bump into and walk up | A lobby page |
 | One collider per part, built from the same line of data as its picture | A room script: nothing runs on a server for this game |
-| A publish file (`jx.json`) for `jx push` | Health, scores, rounds, or any game code in the engine |
+| A publish file (`jx.json`) for `jx publish` | Health, scores, rounds, or any game code in the engine |
 
 Like the starter it is multiplayer with **no server-side code of its own**: the engine's built-in room seats the
 players, places each one on the spawn pad, relays positions and carries the chat. The whole game is static files.
@@ -69,52 +69,28 @@ ground you walk on is exactly the floor you see.
 src/world/parts.ts      THE PARTS, one line each.                                     <- the level
 src/world/World.tsx     Sky, floor, spawn pad, parts: platform components only.
 src/world/world.ts      The floor size, the spawn pad, the play area.
-src/shared/game.ts      The game's identity: slug, title, tagline, dev port.
+jx.json                 THE settings file: slug, name, tagline, the key files (page, icon, dist).  <- name it
+src/shared/game.ts      GAME_SLUG and the dev port.             src/shared/icon.svg  The icon.
 src/player/Players.tsx  You and everyone else.
 src/net/                The platform client, which room to join, the room link in the address bar.
 src/audio/              The platform sounds this game registers.
 src/App.tsx             The shell: provider, loading gate, canvas.
 index.html, game.html   HOME at / and THE GAME at /game.
-vite.config.ts          The platform's Vite plugin with this game's identity. Nothing else.
+vite.config.ts          The platform's Vite plugin. It reads jx.json. Nothing else.
 test/                   The game's own unit tests; level is this game's own. The platform's checks run with `jx check`.
-jx.json                 What `jx push` publishes; "starter": true turns on the starter-only checks.
 ```
 
 ## Run it locally
 
-The game is a standalone project: its only link to the platform is two installed packages, `@jazaix/jx-sdk` and
-`@jazaix/jx-sdk-react`, at one version. Nothing in it names a folder outside this one. You need Node
-`^22.18.0 || >=23.6.0` (`engines` in `package.json`: the tests import the game's TypeScript files as they are, which
-older Nodes cannot do) and a Jazaix engine and portal to connect to (`jx dev` gives a game both).
+```bash
+jx create mygame --template baseplate-parts
+cd mygame
+jx dev                   # opens http://localhost:5261/ in your browser
+```
 
-1. **Install.** One heavy job at a time on a shared machine.
-   ```bash
-   npm install
-   ```
-   The two platform packages are pinned at one exact version; `npm install --save-exact @jazaix/jx-sdk@<version>
-   @jazaix/jx-sdk-react@<version>` moves them together. `@types/react` and `csstype` in `devDependencies` are pinned
-   to the versions the platform resolves (two versions are two unrelated types to TypeScript); `jx check` says which
-   version to pin when they drift.
-2. **Register the game and write its local config.** `jx.config.js` is git-ignored and never committed.
-   ```bash
-   jx login
-   jx game create baseplate-parts --name "Baseplate Parts" --port 5261
-   jx games use baseplate-parts
-   jx game keys write                        # writes jx.config.js: the dev key and the local stack's addresses
-   ```
-   `--port` is the game's dev port (`GAME_DEV_PORT` in `src/shared/game.ts`), stored as `http://localhost:5261`.
-   `keys write` writes the key with the engine, portal and lobby addresses of the game's dev session (the same source
-   `jx dev` uses). With no `jx.config.js` the page still loads, and the console says what to run. In dev the portal
-   accepts sign-in from any loopback port.
-3. **Run.**
-   ```bash
-   npm run dev                                # http://localhost:5261
-   ```
-4. **Play.** Open `http://localhost:5261/` and press PLAY. The boxes are ahead and to the left, the ramp and the
-   platform ahead and to the right, the wall behind you. To see another player, open the same address in a second
-   browser profile or a private window and press PLAY there too.
-
-The starter runs on port 5260, so both games can run side by side.
+Press PLAY. The boxes are ahead and to the left, the ramp and the platform ahead and to the right, the wall behind
+you. To see another player, open the same address in a private window and press PLAY there too. The Baseplate runs on
+port 5260, so both games can run side by side. You need Node `^22.18.0 || >=23.6.0`.
 
 **The room holds the parts and nothing else.** The engine can spawn pickups of its own (ammo boxes, health packs),
 and whether it does is a switch on the game's key. A new game's key is created with it off, so nothing this game does
@@ -123,37 +99,30 @@ a new room picks the change up.
 
 ## Publish it
 
-`jx push` publishes the static build. Nothing else exists to publish: there is no room script.
+The flow is the same for every Jazaix game (the Jazaix Starter's README, `../jazaix-starter/README.md`, explains each
+step and every setting):
 
 ```bash
-free -g                  # at least 16 GB available before a build, one build at a time
-jx push --dry-run        # builds, then lists and checks the files; sends nothing
-jx dev                   # publish local: runs it here, opens your browser (jx publish local)
-jx publish preview       # publish preview: builds, uploads dist/, prints its own link to check (jx push)
-jx publish live          # publish live: the same, and the game's main address serves it (asks once)
-jx promote <id>          # push to live: that preview becomes what the main address serves
-jx promote --rollback    # put the previous live build back
+jx dev                   # run it here
+jx publish preview       # build, upload, and get a link to check (--branch <name> previews a branch)
+jx publish live          # after the merge to main: the game's own address serves main
+jx settings set roomSize 8   # writes jx.json; jx settings pull brings Studio's values back
+jx pictures hero add hero.gif   # thumb, hero (a GIF too), mark, icon
+jx upgrade               # the platform's newest version
 ```
 
-- `jx.json` says what is published: the `dist` folder, built by `npm run build`, entry `index.html`, no per-game
-  flags (`serverHosted` is a prop in code, never a jx.json field).
-- `npm run build` typechecks and builds. The build is the platform's Vite plugin (`@jazaix/jx-sdk-react/vite`), which
-  writes the decoder, the manifests and the build stamp, then checks the folder (both pages, `version.json`, the two
-  manifests, `draco/`, no source maps) and fails the build when it is not publishable.
-- An open tab moves to a newer build: the platform compares the stamp with the live build when the page loads and
-  each time the tab comes back into view, and reloads at a moment the game calls safe. With no rounds, this game calls
-  every moment safe (`jxFreshBuild.setSafe(true)` in `src/App.tsx`); the reload walks back into the same room.
-- `jx.config.js` is never published and never in `dist`. The platform answers `/jx.config.js` for each host with that
-  host's key and addresses, which is why both pages load it as a plain script before their bundle.
-- The SDK is bundled with the game, so no `jx-sdk.js` is shipped either.
-- A preview runs on the game's dev key and the live build on its live key. Push to a preview first (see P9 below
-  before promoting for real players).
+- `jx.json` says what is published: `files.dist`, built by `npm run build`. No per-game flags.
+- `npm run build` typechecks and builds with the platform's Vite plugin, which fills the title from `jx.json`, inlines
+  the icon, writes the decoder, the manifests and the build stamp, then fails the build when the folder is not
+  publishable.
+- An open tab moves to a newer build at a moment the game calls safe. With no rounds, every moment is safe
+  (`jxFreshBuild.setSafe(true)` in `src/App.tsx`).
+- `jx.config.js` is never published. The platform answers `/jx.config.js` for each host.
 
 ## Make it yours
 
-1. Copy this folder, rename it to your slug, and change `src/shared/game.ts`, `jx.json` and `package.json` to match.
-   `jx check` tells you what you missed. The game manifest and the web-app manifest are written from `game.ts` at
-   build time.
+1. `jx.json` `settings`: the name, the tagline, the description, the emoji. A new slug goes in `jx.json`,
+   `package.json` and `src/shared/game.ts`. `jx check` tells you what you missed.
 2. Rewrite `test/level.test.mjs` for your level. (That this folder is the starter plus its parts is held by the CLI's
    kit check, `jx-cli scripts/build-kit.mjs`, not by a file here.)
 3. Edit `src/world/parts.ts`. Add, move, resize, recolour; `npm test` checks the list.

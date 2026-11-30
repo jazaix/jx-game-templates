@@ -1,8 +1,22 @@
 {
   "slug": "baseplate-parts",
-  "entry": "index.html",
-  "dir": "dist",
+  "settings": {
+    "name": "Baseplate Parts",
+    "tagline": "The baseplate with a few parts on it: boxes, a wall, and a ramp up to a platform.",
+    "description": "The Baseplate with a few parts placed in the world to build from: boxes, a wall, and a ramp up to a platform. A Jazaix starter game.",
+    "emoji": "📦",
+    "roomSize": 16,
+    "watchers": 4,
+    "keepPlaying": false,
+    "crewRoomAt": 6,
+    "liveBranch": "main"
+  },
+  "files": {
+    "page": "index.html",
+    "icon": "src/shared/icon.svg",
+    "dist": "dist"
+  },
   "build": "npm run build",
-  "config": {},
+  "dev": "vite",
   "starter": true
 }

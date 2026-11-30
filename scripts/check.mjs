@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_LINES = 250;
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const NAME = 'jazaix-game-templates';
 const TEXT = /\.(md|json|mjs|cjs|js|jsx|ts|tsx|html?|css|svg|txt|ya?ml)$|(^|\/)\.(gitignore|npmrc)$/i;
 const PLATFORM_SCOPE = '@jazaix/';
@@ -23,6 +23,11 @@ const PLATFORM_SCOPE = '@jazaix/';
  */
 const ALLOWED_URL = /^https?:\/\/(l[o]calhost(:\d+)?([/`'" )]|$)|www\.w3\.org\/2000\/svg|\$\{)/i;
 const ALLOWED_DOMAIN = /^(w3\.org)$/i;
+/**
+ * THIS SET'S OWN PUBLIC ADDRESS: the Jazaix Starter's Fork link points at its folder here (owner 2026-11-29: "the idea
+ * is that people fork it"). The one address outside this computer a template may name, and only under this repository.
+ */
+const OWN_SOURCE = /https:\/\/github\.com\/jazaix\/jx-game-templates(\/tree\/main\/templates\/[a-z0-9-]+)?(?=['"`)\s]|$)/g;
 
 /** Each rule: a pattern tried on every line, and the reason printed when it matches. */
 const RULES = [
@@ -50,8 +55,9 @@ const RULES = [
 ];
 
 /** Web addresses and domain names, with the few a template may hold let through. */
-function addressProblems(line) {
+function addressProblems(raw) {
   const out = [];
+  const line = raw.replace(OWN_SOURCE, 'OWN_SOURCE');
   for (const m of line.matchAll(/https?:\/\/\S*/gi)) if (!ALLOWED_URL.test(m[0])) out.push('a web address (only the dev server on this computer)');
   if (/\bwww\.[a-z0-9-]+\./i.test(line.replace(/www\.w3\.org\/2000\/svg/g, ''))) out.push('a web address');
   for (const m of line.matchAll(/\b([a-z0-9-]+\.(com|io|net|org|dev|app|ai|co|sh|gg|xyz|cloud))\b(?![-\w]|\.\w)/gi)) {
@@ -157,7 +163,66 @@ for (const name of names) {
   else {
     if (jx.slug !== name) report(`${shown}/jx.json`, 0, `slug is "${jx.slug}", expected "${name}"`);
     if (jx.starter !== true) report(`${shown}/jx.json`, 0, 'must say "starter": true');
+    templateRules(name, shown, at, jx, pkg);
   }
+}
+
+/**
+ * THE REFERENCE PATTERNS every template shows (owner 2026-11-29: "update the core base game we use for devs to use as a
+ * reference"): jx.json as the one settings file, an icon the build inlines, the name read from virtual:jx-game, the
+ * room script as a class with its board, the platform pinned by plain version, and the README's flow.
+ */
+function templateRules(name, shown, at, jx, pkg) {
+  const read = (p) => (existsSync(at(p)) ? readFileSync(at(p), 'utf8') : '');
+  const bad = (file, why) => report(`${shown}/${file}`, 0, why);
+  // jx.json
+  const st = jx.settings;
+  if (!st || typeof st !== 'object') bad('jx.json', 'needs a "settings" block (name, tagline, description, emoji, roomSize, watchers, keepPlaying, crewRoomAt, liveBranch)');
+  else {
+    for (const k of ['name', 'tagline', 'description']) if (typeof st[k] !== 'string' || !st[k].trim()) bad('jx.json', `settings.${k} is the game's own words: set it`);
+    for (const k of ['emoji', 'roomSize', 'watchers', 'crewRoomAt']) if (!(k in st)) bad('jx.json', `settings.${k} is missing`);
+    if (st.keepPlaying !== false) bad('jx.json', 'settings.keepPlaying must be false in a template (a game turns it on when it has crew)');
+    if (st.liveBranch !== 'main') bad('jx.json', 'settings.liveBranch must be "main"');
+    if (st.visibility !== undefined && !['public', 'unlisted'].includes(st.visibility)) bad('jx.json', 'settings.visibility is "public" or "unlisted"');
+  }
+  for (const old of ['entry', 'dir']) if (old in jx) bad('jx.json', `"${old}" is the older key: use files.${old === 'entry' ? 'page' : 'dist'}`);
+  if ('$schema' in jx) bad('jx.json', '"$schema" names a platform\'s address: jx settings pull writes it for the platform a developer uses');
+  const files = jx.files ?? {};
+  if (files.page !== 'index.html' || files.dist !== 'dist' || files.icon !== 'src/shared/icon.svg') bad('jx.json', 'files must be { "page": "index.html", ["roomScript": "src/room-script/main.ts",] "icon": "src/shared/icon.svg", "dist": "dist" }');
+  const hasScript = existsSync(at('src/room-script/main.ts'));
+  if (hasScript ? files.roomScript !== 'src/room-script/main.ts' : files.roomScript !== undefined) bad('jx.json', hasScript ? 'files.roomScript must name src/room-script/main.ts' : 'files.roomScript names a room script this template does not have');
+  // the icon: square, small, plain shapes; and no icon written into a page by hand (the plugin inlines files.icon)
+  const svg = read('src/shared/icon.svg');
+  const box = svg.match(/viewBox="0 0 (\d+) (\d+)"/);
+  if (!box || box[1] !== box[2]) bad('src/shared/icon.svg', 'the icon must be a square SVG (viewBox="0 0 64 64")');
+  if (svg.length > 2048 || /<(script|style|image|text|foreignObject|a)\b/i.test(svg)) bad('src/shared/icon.svg', 'the icon is a few plain shapes, readable at 16 px (no text, script, style or image)');
+  for (const page of ['index.html', 'game.html']) {
+    const html = read(page).replace(/<!--[\s\S]*?-->/g, '');
+    if (/rel="(icon|shortcut icon|apple-touch-icon)"/.test(html)) bad(page, 'an icon written by hand: the build inlines jx.json files.icon');
+    if (!html.includes('<title>%GAME_TITLE%</title>')) bad(page, 'the title is <title>%GAME_TITLE%</title> (the build fills it from jx.json)');
+  }
+  // the name: jx.json's, read with virtual:jx-game; no constant of the game's own
+  const src = walk(at('src')).map((p) => [relative(at(''), p).split('\\').join('/'), readFileSync(p, 'utf8')]);
+  for (const [f, text] of src) if (/\bGAME_(TITLE|TAGLINE)\b/.test(text)) bad(f, 'names GAME_TITLE or GAME_TAGLINE: the name and tagline are jx.json settings, read with virtual:jx-game');
+  for (const f of ['src/App.tsx', 'src/home/main.tsx']) if (!read(f).includes("import { game } from 'virtual:jx-game';")) bad(f, "reads the name with import { game } from 'virtual:jx-game'");
+  // the room script: a JxRoomScript class with its declared board, reading keepPlaying
+  if (hasScript) {
+    const rs = read('src/room-script/main.ts');
+    if (!/export default class \w+ extends JxRoomScript\b/.test(rs)) bad('src/room-script/main.ts', 'the room script is a class: export default class ... extends JxRoomScript');
+    if (!/export const (BOARD|board) = defineJxBoard\(/.test(rs)) bad('src/room-script/main.ts', 'declares its board: export const BOARD = defineJxBoard({...}) (jx publish sends it)');
+    if (!/this\.keepPlaying\(\)/.test(rs)) bad('src/room-script/main.ts', 'reads this.keepPlaying() (the crew example)');
+    if (!st?.leaderboard) bad('jx.json', 'a game with a board names its columns in settings.leaderboard');
+  }
+  // the pins: plain versions, the CLI by alias, dev through the CLI
+  if (pkg.devDependencies?.jazaix !== `npm:@jazaix/jazaix@${platform}`) bad('package.json', `devDependencies.jazaix must be "npm:@jazaix/jazaix@${platform}" (the jx command, from the same platform)`);
+  const { dev: devScript } = pkg.scripts ?? {};
+  const { dev: devCommand } = jx;
+  if (devScript !== 'jazaix dev') bad('package.json', 'the dev script must be "jazaix dev" (and jx.json "dev": "vite")');
+  if (devCommand !== 'vite') bad('jx.json', '"dev" must be "vite": the command jx dev runs (npm run dev is jazaix dev)');
+  // the README: the short flow
+  const readme = read('README.md');
+  const flow = ['jx create', 'jx dev', 'jx publish preview', '--branch', 'jx publish live', 'jx settings set', 'jx settings pull', 'jx pictures', 'jx upgrade'];
+  for (const cmd of flow) if (!readme.includes(cmd)) bad('README.md', `the flow names \`${cmd}\``);
 }
 
 // 3. The manifest lists exactly the templates, at this set's version.
@@ -178,7 +243,10 @@ if (manifest) {
     if (typeof t?.description !== 'string' || !t.description) report('manifest.json', 0, `${t?.name}: no description`);
     else if ((t.description.match(/[.!?](\s|$)/g) || []).length > 1) report('manifest.json', 0, `${t?.name}: the description is one sentence`);
     if (!Array.isArray(t?.variants) || t.variants.some((v) => !/^[a-z][a-z0-9-]*$/.test(v))) report('manifest.json', 0, `${t?.name}: variants must be a list of variant names`);
+    if (t?.aliases !== undefined && (!Array.isArray(t.aliases) || t.aliases.some((a) => !/^[a-z][a-z0-9-]*$/.test(a)))) report('manifest.json', 0, `${t?.name}: aliases must be a list of names (jx create --from <alias>)`);
   }
+  const every = [...listed, ...list.flatMap((t) => (Array.isArray(t?.aliases) ? t.aliases : []))];
+  if (new Set(every).size !== every.length) report('manifest.json', 0, 'a name or alias is used twice');
 }
 
 // 4. The README carries the licence line, unchosen, as the skills set does.

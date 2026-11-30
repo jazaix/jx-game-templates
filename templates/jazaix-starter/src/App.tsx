@@ -20,7 +20,9 @@ import {
 } from '@jazaix/jx-sdk-react';
 // The sounds the platform plays by name in this game, registered at import: before the gate's sounds phase mounts.
 import './audio/sounds.ts';
-import { GAME_SLUG, GAME_TITLE } from './shared/game.ts';
+// The name players read comes from jx.json (settings.name), built in by the platform's plugin: never a constant here.
+import { game } from 'virtual:jx-game';
+import { GAME_SLUG } from './shared/game.ts';
 import { HOME_PATH } from './shared/routes.ts';
 import { getClient } from './net/client.ts';
 import { joinArgs } from './net/join.ts';
@@ -99,7 +101,7 @@ export default function App() {
           </JxWorld>
         </Canvas>
         <JxLoadingScreen
-          title={GAME_TITLE}
+          title={game.name}
           requiredPhases={REQUIRED_PHASES}
           autoStart={ARRIVED}
           // A guest who opens a room link with no name picks one on HOME, then comes back into the same room.
