@@ -30,7 +30,9 @@ exactly that version.
   `jx pictures <kind> <file>` puts a picture in the repo, and `jx settings pull` moves an existing game's values in.
 - An icon at `src/shared/icon.svg`, square and readable at 16 px. The build inlines it: no icon in the HTML by hand.
 - The name and tagline come from `jx.json` through `import { game } from 'virtual:jx-game'`, and `%GAME_TITLE%` in
-  the pages is filled by the platform's Vite plugin. No constant holds them.
+  the pages is filled by the platform's Vite plugin. No constant holds them, and no page code names the game
+  (`test/names.test.mjs`): `vite.config.ts` gives the plugin only the dev port, `jazaix({ devPort: GAME_DEV_PORT })`.
+  A setting the platform would refuse (a tagline over 90 characters...) stops `vite build` at its start.
 - The room script (Jazaix Starter) is a `JxRoomScript` class at `src/room-script/main.ts` that exports its `BOARD` and
   reads `this.keepPlaying()`.
 - HOME is `<JxGameHome>`: the platform's values (name, mark, hero, board, room size) first, the game's own as the
