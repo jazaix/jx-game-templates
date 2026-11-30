@@ -9,6 +9,11 @@
     "watchers": 4,
     "keepPlaying": false,
     "crewRoomAt": 6,
+    "howToPlay": [
+      "Walk around the floor, climb the ramp and the platform.",
+      "Open the chat to say hello.",
+      "Make it yours: move the parts in src/ and publish with jx publish preview."
+    ],
     "liveBranch": "main"
   },
   "files": {

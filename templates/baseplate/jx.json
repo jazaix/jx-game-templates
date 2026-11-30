@@ -9,6 +9,11 @@
     "watchers": 4,
     "keepPlaying": false,
     "crewRoomAt": 6,
+    "howToPlay": [
+      "Walk around the floor and meet everyone in the room.",
+      "Open the chat to say hello.",
+      "Make it yours: change the world in src/ and publish with jx publish preview."
+    ],
     "liveBranch": "main"
   },
   "files": {
