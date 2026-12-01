@@ -70,7 +70,7 @@ src/world/parts.ts      THE PARTS, one line each.                               
 src/world/World.tsx     Sky, floor, spawn pad, parts: platform components only.
 src/world/world.ts      The floor size, the spawn pad, the play area.
 jx.json                 THE settings file: slug, name, tagline, the key files (page, icon, dist).  <- name it
-src/shared/game.ts      GAME_SLUG and the dev port.             src/shared/icon.svg  The icon.
+src/shared/game.ts      GAME_SLUG and the dev port.             jx/pictures/icon.svg  The icon.
 src/player/Players.tsx  You and everyone else.
 src/net/                The platform client, which room to join, the room link in the address bar.
 src/audio/              The platform sounds this game registers.

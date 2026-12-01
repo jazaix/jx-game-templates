@@ -31,7 +31,7 @@ test('jx.json: the slug, the settings players read, the key files', () => {
 });
 
 test('the icon: a small square SVG, plain shapes, readable at 16 px', () => {
-  assert.equal(jx.files.icon, 'src/shared/icon.svg');
+  assert.equal(jx.files.icon, 'jx/pictures/icon.svg');
   const svg = read(jx.files.icon);
   const box = svg.match(/viewBox="0 0 (\d+) (\d+)"/);
   assert.ok(box && box[1] === box[2], 'square (viewBox="0 0 64 64")');

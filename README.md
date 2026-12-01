@@ -26,10 +26,14 @@ exactly that version.
   tagline, roomSize, watchers, howToPlay), so a new game starts with that item done (`test/settings.test.mjs`). `$schema` is a platform's address, so no template has it: `jx settings pull` writes it.
 - The game's repo owns all of its content (owner 2026-11-30): settings, pictures and levels. The Jazaix Starter shows
   the whole rule: the full `settings` block (tags, maturity, whoCanPlay too), its pictures as files in
-  `public/jx/` (`files.thumbnail`, `files.mark`, `files.hero` as a list, `files.picturesDir`) and its level plan in
+  `jx/pictures/` (`files.thumbnail`, `files.mark`, `files.hero` as a list, `files.picturesDir`) and its level plan in
   `jx/levels.json` (`files.levels`). Studio shows them read-only; the Name (and the slug, the game's id) are Studio's.
   `jx pictures <kind> <file>` puts a picture in the repo, and `jx settings pull` moves an existing game's values in.
-- An icon at `src/shared/icon.svg`, square and readable at 16 px. The build inlines it: no icon in the HTML by hand.
+- An icon at `jx/pictures/icon.svg`, square and readable at 16 px. The build inlines it: no icon in the HTML by hand.
+- The `jx/` folder (owner 2026-11-30): `jx.json` stays at the root, like `package.json`; every other file of jx's is in
+  `jx/`: `jx/pictures/` (the icon and the pictures), `jx/levels.json` (only a game with levels) and `jx/tasks.json`
+  (the checklist `jx init` writes in a new game). Nothing of jx's is in `public/`. `.jx/` is another folder: local
+  state, git-ignored.
 - The name and tagline come from `jx.json` through `import { game } from 'virtual:jx-game'`, and `%GAME_TITLE%` in
   the pages is filled by the platform's Vite plugin. No constant holds them, and no page code names the game
   (`test/names.test.mjs`): `vite.config.ts` gives the plugin only the dev port, `jazaix({ devPort: GAME_DEV_PORT })`.
@@ -73,7 +77,7 @@ node scripts/check.mjs
 
 It needs no dependencies and fails on a template missing from the manifest (or listed without a folder), a template
 without tests or a README, a file that is not text (except a template's small PNG, JPEG, WebP or GIF pictures in
-`public/jx/`, checked by their first bytes, at most 100 KB), a picture or levels file `jx.json` names that is not there, platform packages not pinned at the set's platform version, a package named by a path,
+`jx/pictures/`, checked by their first bytes, at most 100 KB), a picture or levels file `jx.json` names that is not there, a file of jx's in its older place (`jx-tasks.json`, `public/jx/`, `src/shared/icon.svg`), platform packages not pinned at the set's platform version, a package named by a path,
 em and en dashes, web addresses other than the dev server on your own computer (and this repository's own public
 address, for the Jazaix Starter's Fork link), IP addresses, internal host names,
 paths on a machine, email addresses, game keys and anything that looks like a key or token. A publisher can add a

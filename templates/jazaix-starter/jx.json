@@ -35,12 +35,12 @@
   "files": {
     "page": "index.html",
     "roomScript": "src/room-script/main.ts",
-    "icon": "src/shared/icon.svg",
-    "thumbnail": "public/jx/thumbnail.png",
-    "mark": "public/jx/mark.png",
-    "hero": ["public/jx/hero-1.png", "public/jx/hero-2.png"],
+    "icon": "jx/pictures/icon.svg",
+    "thumbnail": "jx/pictures/thumbnail.png",
+    "mark": "jx/pictures/mark.png",
+    "hero": ["jx/pictures/hero-1.png", "jx/pictures/hero-2.png"],
     "levels": "jx/levels.json",
-    "picturesDir": "public/jx",
+    "picturesDir": "jx/pictures",
     "dist": "dist"
   },
   "build": "npm run build",

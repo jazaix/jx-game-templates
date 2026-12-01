@@ -48,7 +48,7 @@ test('jx.json settings: every setting the game page shows, in the repo', () => {
 });
 
 test('jx.json files: the pictures, each a file of the repo in the platform\'s sizes', () => {
-  assert.equal(files.picturesDir, 'public/jx', 'files.picturesDir: under public/, so the built page can show them too');
+  assert.equal(files.picturesDir, 'jx/pictures', 'files.picturesDir: the jx/ folder (the build emits a picture a page shows)');
   picture('thumbnail', files.thumbnail);
   assert.deepEqual(pngHeader(files.thumbnail), { w: 1280, h: 720, alpha: false }, 'the thumbnail is 1280 x 720');
   picture('mark', files.mark);
