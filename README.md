@@ -26,12 +26,17 @@ exactly that version.
   tagline, roomSize, watchers, howToPlay), so a new game starts with that item done (`test/settings.test.mjs`). `$schema` is a platform's address, so no template has it: `jx settings pull` writes it.
 - The game's repo owns all of its content (owner 2026-11-30): settings, pictures and levels. The Jazaix Starter shows
   the whole rule: the full `settings` block (tags, maturity, whoCanPlay too), its pictures as files in
-  `jx/pictures/` (`files.thumbnail`, `files.mark`, `files.hero` as a list, `files.picturesDir`) and its level plan in
+  `jx/pictures/` (`files.thumbnail`, `files.mark`, `files.hero` as a list, `files.picturesDir`) and its levels in
   `jx/levels.json` (`files.levels`). Studio shows them read-only; the Name (and the slug, the game's id) are Studio's.
   `jx pictures <kind> <file>` puts a picture in the repo, and `jx settings pull` moves an existing game's values in.
 - An icon at `jx/pictures/icon.svg`, square and readable at 16 px. The build inlines it: no icon in the HTML by hand.
+- Every template has its levels file (owner 2026-11-30: "even for level 1, it should have an image card, a
+  description, title"): `jx/levels.json`, `{ "order": "in-order", "first": "main", "levels": [{ "id": "main",
+  "title", "description", "card": "jx/pictures/levels/main.png" }] }`, one level whose card is a 16:9 picture in
+  `jx/pictures/levels/` (at most 100 KB here). `jx create` gives the one level the new game's name. The checklist item
+  "Levels in jx/levels.json" is then done in a new game.
 - The `jx/` folder (owner 2026-11-30): `jx.json` stays at the root, like `package.json`; every other file of jx's is in
-  `jx/`: `jx/pictures/` (the icon and the pictures), `jx/levels.json` (only a game with levels) and `jx/tasks.json`
+  `jx/`: `jx/pictures/` (the icon, the pictures, the level cards in `jx/pictures/levels/`), `jx/levels.json` and `jx/tasks.json`
   (the checklist `jx init` writes in a new game). Nothing of jx's is in `public/`. `.jx/` is another folder: local
   state, git-ignored.
 - The name and tagline come from `jx.json` through `import { game } from 'virtual:jx-game'`, and `%GAME_TITLE%` in

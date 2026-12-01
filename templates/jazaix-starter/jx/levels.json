@@ -1,4 +1,12 @@
 {
-  "plan": { "mode": "order", "first": "jazaix-starter", "order": ["jazaix-starter"], "off": [] },
-  "levels": { "jazaix-starter": {} }
+  "order": "in-order",
+  "first": "main",
+  "levels": [
+    {
+      "id": "main",
+      "title": "Jazaix Starter",
+      "description": "A floor, a sky and a spawn pad, with chat and a board that counts your time in the room.",
+      "card": "jx/pictures/levels/main.png"
+    }
+  ]
 }

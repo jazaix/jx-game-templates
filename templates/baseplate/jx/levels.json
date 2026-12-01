@@ -1,0 +1,12 @@
+{
+  "order": "in-order",
+  "first": "main",
+  "levels": [
+    {
+      "id": "main",
+      "title": "Baseplate",
+      "description": "A big floor, a sky and a spawn pad. Walk around and meet everyone in the room.",
+      "card": "jx/pictures/levels/main.png"
+    }
+  ]
+}
