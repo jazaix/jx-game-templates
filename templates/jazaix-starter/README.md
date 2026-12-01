@@ -55,7 +55,7 @@ game's id there.
 | `files.icon` | The icon: `jx/pictures/icon.svg` |
 | `files.thumbnail`, `mark` | The playground's card (1280 x 720) and the game's mark (512 x 512, transparent): `jx/pictures/` |
 | `files.hero` | The home's hero: a list of pictures (at most 16, GIFs too): `jx/pictures/hero-1.png`, `hero-2.png` |
-| `files.levels` | The level plan: `jx/levels.json` (below) |
+| `files.levels` | The levels file: `jx/levels.json` (below) |
 | `files.picturesDir` | Where `jx pictures` puts a picture: `jx/pictures` |
 | `files.dist` | The built folder `jx publish` uploads: `dist` |
 
@@ -93,18 +93,20 @@ link in the HTML by hand.
 
 ## Levels
 
-`jx/levels.json` (`files.levels`) is the game's level plan: which levels play, in what order, and each level's own
-game-loop values. Studio's Levels page shows it read-only.
+`jx/levels.json` (`files.levels`) is the game's levels file: every game has one, even with one level. Each level
+has its own title, description and card (a 16:9 picture); Studio's Levels page and the lobby show them.
 
 ```json
-{ "plan": { "mode": "order", "first": "jazaix-starter", "order": ["jazaix-starter"], "off": [] },
-  "levels": { "jazaix-starter": {} } }
+{ "order": "in-order", "first": "main",
+  "levels": [{ "id": "main", "title": "Jazaix Starter", "description": "A floor, a sky and a spawn pad...",
+               "card": "jx/pictures/levels/main.png" }] }
 ```
 
-`mode` is `order` or `random`, `first` is a level or `random`, `off` switches levels off (one always plays), and a
-level's values are whole numbers (like `"roundMs": 90000`). This starter has one level, the game itself (named by its
-slug). A game with levels lists them in its build and names each one here. The game reads the plan with
-`import { levels } from 'virtual:jx-game'`. With `files.levels` set, `settings.gameLoop` keeps only `values`.
+`order` is `in-order` or `random`, `first` is a level id or `random`, a description is at most 200 characters, and the
+card is a PNG, JPEG or WebP at 16:9 (`jx pictures level main <file>` puts one there). A level may also say `values`
+(its own game-loop values, whole numbers like `"roundMs": 90000`), `off: true`, and keys of the game's own. Add a
+level with `jx levels add`. The game reads them with `import { levels } from 'virtual:jx-game'` (each card at its
+address in the page). With a levels file, `settings.gameLoop` keeps only `values`.
 
 ## Keep it up to date
 
@@ -118,7 +120,7 @@ no address. `jx login` tells npm where the platform is.
 ```
 jx.json                     The game's settings and key files.                      <- name it first
 jx/pictures/                The pictures: icon, thumbnail, mark, hero (files.picturesDir).
-jx/levels.json              The level plan (files.levels).
+jx/levels.json              The levels: title, description, card each (files.levels).
 index.html                  HOME at /: the platform's landing page (PLAY, rooms, board). Forwards room links to /game.
 game.html                   THE GAME at /game.
 src/shared/game.ts          GAME_SLUG and the dev port.
@@ -161,7 +163,8 @@ Each test is bounded and memory-capped (`node --max-old-space-size=2048 --test -
 
 This folder is the room-script choice of `jx create` (`--from starter`, `--room-script`, or yes to its question). It
 is the Baseplate (`../baseplate`) plus its own room script, its `src/App.tsx`, its home's Fork block, its name, its
-pictures (`jx/pictures/`), its level plan (`jx/levels.json`) and their test (`test/content.test.mjs`). The
+pictures (`jx/pictures/`), its levels file and level card (`jx/levels.json`, `jx/pictures/levels/`) and their test
+(`test/content.test.mjs`). The
 CLI's kit check keeps every other file byte for byte the same as the Baseplate's. A fix goes into all three templates.
 
 To publish the starter itself, run `jx publish preview` (then `live`) from this folder after `jx install`.

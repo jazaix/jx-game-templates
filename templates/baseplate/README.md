@@ -30,9 +30,10 @@ Pictures: `jx pictures thumb|hero|mark|icon <file>` (a hero can be a GIF). Updat
 
 | Where | What |
 |---|---|
-| `jx.json` | THE settings file: `slug` (the permanent id), `settings` (name, tagline, description, emoji, room size, watchers, keepPlaying, crewRoomAt, liveBranch), `files` (page, icon, dist) |
+| `jx.json` | THE settings file: `slug` (the permanent id), `settings` (name, tagline, description, emoji, room size, watchers, keepPlaying, crewRoomAt, liveBranch), `files` (page, icon, levels, dist) |
 | `src/shared/game.ts` | `GAME_SLUG` (the same slug) and the dev port. Nothing players read |
 | `jx/pictures/icon.svg` | The icon (`files.icon`): square, a few plain shapes, readable at 16 px. The build inlines it |
+| `jx/levels.json` | The levels (`files.levels`): one level here, its title, description and 16:9 card (`jx/pictures/levels/main.png`). `jx levels add` adds one, `jx pictures level <id> <file>` sets a card |
 | `src/world/` | The world as data, and the parts placed in it |
 | `src/home/home.css` | The home page's colours |
 

@@ -110,7 +110,8 @@ const report = (file, line, why) => problems.push(`${file}${line ? `:${line}` : 
  * 2026-11-30: jx.json stays at the root, every other file of jx's is in jx/), small, and what its name
  * says it is (the file's own first bytes).
  */
-const PICTURE_FILE = /^templates\/[a-z0-9-]+\/jx\/pictures\/[a-z0-9-]+\.(png|jpe?g|webp|gif)$/;
+// the level cards are in jx/pictures/levels/ (jx pictures level <id> <file> puts one there)
+const PICTURE_FILE = /^templates\/[a-z0-9-]+\/jx\/pictures\/(levels\/)?[a-z0-9_-]+\.(png|jpe?g|webp|gif)$/;
 const PICTURE_MAX_BYTES = 100 * 1024;
 function pictureProblem(file) {
   const b = readFileSync(join(ROOT, file));
@@ -224,20 +225,43 @@ function templateRules(name, shown, at, jx, pkg) {
     if (!list || list.length > 16) bad('jx.json', 'files.hero is one picture path or a list of at most 16');
     else list.forEach((h, i) => named.push([`files.hero[${i}]`, h, true]));
   }
-  if (files.levels !== undefined) named.push(['files.levels', files.levels, false]);
   if (named.length && files.picturesDir !== 'jx/pictures') bad('jx.json', 'files.picturesDir is "jx/pictures" (where jx pictures puts a picture; the build emits one a page shows)');
+  if (files.levels !== undefined) named.push(['files.levels', files.levels, false]);
   for (const [key, rel, isPicture] of named) {
     if (typeof rel !== 'string' || rel.split('/').includes('..') || rel.startsWith('/')) { bad('jx.json', `${key} is a path inside the template, with no ".."`); continue; }
     if (isPicture && !PICTURE_FILE.test(`${shown}/${rel}`)) bad('jx.json', `${key} names ${rel}: a picture is a .png, .jpg, .webp or .gif file in jx/pictures/`);
     else if (!isPicture && !/\.json$/.test(rel)) bad('jx.json', `${key} names ${rel}: the levels file is a .json file`);
     else if (!existsSync(at(rel))) bad('jx.json', `${key} names ${rel}, which is not there`);
   }
-  if (files.levels !== undefined && existsSync(at(files.levels))) {
+  // THE LEVELS FILE (owner 2026-11-30: every game has one, even with one level, each level with its own title,
+  // description and card): jx/levels.json, { order, first, levels: [{ id, title, description, card }] }, each card a
+  // 16:9 PNG, JPEG or WebP picture of at most 100 KB that is there
+  const levelsRel = typeof files.levels === 'string' ? files.levels : 'jx/levels.json';
+  if (!existsSync(at(levelsRel))) bad(levelsRel, 'every template has its levels file, even with one level: { "order": "in-order", "first": "main", "levels": [{ "id", "title", "description", "card" }] }');
+  else {
     let lv = null;
-    try { lv = JSON.parse(read(files.levels)); } catch { lv = null; }
-    const ok = lv && typeof lv === 'object' && lv.plan && typeof lv.plan === 'object' && ['order', 'random'].includes(lv.plan.mode)
-      && Array.isArray(lv.plan.order) && Array.isArray(lv.plan.off) && typeof lv.plan.first === 'string' && lv.levels && typeof lv.levels === 'object' && !Array.isArray(lv.levels);
-    if (!ok) bad(files.levels, 'the level plan is { "plan": { "mode": "order", "first": "random", "order": [...], "off": [] }, "levels": { "<id>": {} } }');
+    try { lv = JSON.parse(read(levelsRel)); } catch { lv = null; }
+    const list = lv && typeof lv === 'object' && Array.isArray(lv.levels) ? lv.levels : null;
+    if (!list || !list.length || 'plan' in lv) bad(levelsRel, 'the levels file is { "order": "in-order", "first": "<id>", "levels": [{ "id", "title", "description", "card" }] } with at least one level');
+    else {
+      if (lv.order !== undefined && !['in-order', 'random'].includes(lv.order)) bad(levelsRel, 'order is "in-order" or "random"');
+      const ids = list.map((l) => l?.id);
+      if (lv.first !== undefined && lv.first !== 'random' && !ids.includes(lv.first)) bad(levelsRel, 'first is "random" or one of the level ids');
+      list.forEach((l, i) => {
+        const where = `levels[${i}]`;
+        if (!l || typeof l.id !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,39}$/.test(l.id) || ids.indexOf(l.id) !== i) bad(levelsRel, `${where}: an id of lower case letters, digits, - and _, used once`);
+        if (typeof l?.title !== 'string' || !l.title.trim() || l.title.length > 60) bad(levelsRel, `${where}: a title of 1 to 60 characters`);
+        if (typeof l?.description !== 'string' || !l.description.trim() || l.description.length > 200) bad(levelsRel, `${where}: a description of 1 to 200 characters`);
+        const card = l?.card;
+        if (typeof card !== 'string' || !/^jx\/pictures\/levels\/[a-z0-9_-]+\.(png|jpe?g|webp)$/.test(card)) { bad(levelsRel, `${where}: card is a picture in jx/pictures/levels/ (.png, .jpg or .webp)`); return; }
+        if (!existsSync(at(card))) { bad(levelsRel, `${where}: card names ${card}, which is not there`); return; }
+        const b = readFileSync(at(card));
+        if (b.length > 100 * 1024) bad(card, 'a card is at most 100 KB in a template');
+        const png = b.length >= 24 && b[0] === 0x89 && b.toString('ascii', 12, 16) === 'IHDR';
+        const size = png ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null;
+        if (size && Math.abs(size[0] / size[1] - 16 / 9) > 0.02 * (16 / 9)) bad(card, `a card is 16:9 (it is ${size[0]}x${size[1]})`);
+      });
+    }
     if (st?.gameLoop?.levels !== undefined || st?.gameLoop?.plan !== undefined) bad('jx.json', 'the levels are said twice: files.levels and settings.gameLoop (which keeps only "values")');
   }
   const hasScript = existsSync(at('src/room-script/main.ts'));

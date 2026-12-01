@@ -61,19 +61,23 @@ test('jx.json files: the pictures, each a file of the repo in the platform\'s si
   assert.equal(files.shareCard, undefined, 'no share card: the platform draws the link card');
 });
 
-test('jx.json files.levels: the level plan, and the levels the game has', () => {
+test('jx.json files.levels: the levels file, one level with its title, description and 16:9 card', () => {
   assert.equal(files.levels, 'jx/levels.json');
   const lv = JSON.parse(read(files.levels));
-  assert.deepEqual(Object.keys(lv).sort(), ['levels', 'plan']);
-  assert.ok(['order', 'random'].includes(lv.plan.mode), 'plan.mode');
-  assert.deepEqual(Object.keys(lv.plan).sort(), ['first', 'mode', 'off', 'order']);
-  // The starter declares no levels of its own (vite.config.ts passes no `levels`): its one level is the game itself,
-  // named by its slug, as /jx-game.json lists it. A game with levels names each one here and in its build.
+  assert.deepEqual(Object.keys(lv), ['order', 'first', 'levels']);
+  assert.ok(['in-order', 'random'].includes(lv.order), 'order');
+  // The starter declares no levels in vite.config.ts: the plugin reads them from this file (owner 2026-11-30: every
+  // game has one, even with one level), and /jx-game.json lists each one with its card.
   assert.doesNotMatch(read('vite.config.ts'), /\blevels\s*:/);
-  assert.deepEqual(lv.plan.order, [GAME_SLUG]);
-  assert.deepEqual(Object.keys(lv.levels), [GAME_SLUG]);
-  assert.ok(lv.plan.first === 'random' || lv.plan.order.includes(lv.plan.first), 'plan.first is "random" or a level');
-  assert.ok(lv.plan.off.length < lv.plan.order.length, 'at least one level plays');
-  for (const values of Object.values(lv.levels)) for (const n of Object.values(values)) assert.ok(Number.isInteger(n), 'a level\'s values are whole numbers');
+  assert.ok(lv.levels.length >= 1, 'at least one level');
+  assert.ok(lv.first === 'random' || lv.levels.some((l) => l.id === lv.first), 'first is "random" or a level');
+  for (const l of lv.levels) {
+    assert.match(l.id, /^[a-z0-9][a-z0-9_-]{0,39}$/, 'a level id');
+    assert.ok(l.title.trim() && l.title.length <= 60, `${l.id}: a title`);
+    assert.ok(l.description.trim() && l.description.length <= 200, `${l.id}: a description of at most 200 characters`);
+    picture(`levels ${l.id} card`, l.card);
+    const { w, h } = pngHeader(l.card);
+    assert.ok(Math.abs(w / h - 16 / 9) < 0.04, `${l.card} is 16:9 (${w}x${h})`);
+  }
   assert.equal(jx.settings.gameLoop?.levels ?? jx.settings.gameLoop?.plan, undefined, 'the levels live in the file only (settings.gameLoop keeps only values)');
 });

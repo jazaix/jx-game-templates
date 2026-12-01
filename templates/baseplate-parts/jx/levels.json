@@ -1,0 +1,12 @@
+{
+  "order": "in-order",
+  "first": "main",
+  "levels": [
+    {
+      "id": "main",
+      "title": "Baseplate Parts",
+      "description": "The big floor with a few parts placed on it: boxes, a platform, a ramp and a wall to build from.",
+      "card": "jx/pictures/levels/main.png"
+    }
+  ]
+}
