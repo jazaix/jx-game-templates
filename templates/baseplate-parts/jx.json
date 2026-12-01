@@ -18,7 +18,7 @@
   },
   "files": {
     "page": "index.html",
-    "icon": "src/shared/icon.svg",
+    "icon": "jx/pictures/icon.svg",
     "dist": "dist"
   },
   "build": "npm run build",

@@ -52,11 +52,11 @@ game's id there.
 | `settings.liveBranch` | The branch `jx publish live` publishes from: `main` |
 | `files.page` | The game's first page: `index.html` |
 | `files.roomScript` | The room script: `src/room-script/main.ts` |
-| `files.icon` | The icon: `src/shared/icon.svg` |
-| `files.thumbnail`, `mark` | The playground's card (1280 x 720) and the game's mark (512 x 512, transparent): `public/jx/` |
-| `files.hero` | The home's hero: a list of pictures (at most 16, GIFs too): `public/jx/hero-1.png`, `hero-2.png` |
+| `files.icon` | The icon: `jx/pictures/icon.svg` |
+| `files.thumbnail`, `mark` | The playground's card (1280 x 720) and the game's mark (512 x 512, transparent): `jx/pictures/` |
+| `files.hero` | The home's hero: a list of pictures (at most 16, GIFs too): `jx/pictures/hero-1.png`, `hero-2.png` |
 | `files.levels` | The level plan: `jx/levels.json` (below) |
-| `files.picturesDir` | Where `jx pictures` puts a picture: `public/jx` |
+| `files.picturesDir` | Where `jx pictures` puts a picture: `jx/pictures` |
 | `files.dist` | The built folder `jx publish` uploads: `dist` |
 
 `src/shared/game.ts` holds only what the code needs before `jx.json` is read: `GAME_SLUG` (the same slug) and the dev
@@ -68,9 +68,10 @@ sends it. A game made before this rule may still have values set in Studio: `jx 
 
 ## Pictures
 
-The pictures are files of the repo, in `public/jx/` (`files.picturesDir`), named in `jx.json`. `jx pictures` shows
-what is set. `jx pictures <kind> <file>` checks a picture, copies it into `public/jx/` and names it in `jx.json`; the
-next publish sends it.
+The pictures are files of the repo, in `jx/pictures/` (`files.picturesDir`), named in `jx.json`. `jx.json` stays at the
+root; every other file of jx's is in `jx/` (the pictures, the level plan, and `jx/tasks.json`, the checklist `jx init`
+writes). `jx pictures` shows what is set. `jx pictures <kind> <file>` checks a picture, copies it into `jx/pictures/`
+and names it in `jx.json`; the next publish sends it.
 
 ```bash
 jx pictures thumbnail card.png       # the card on the playground (1280 x 720)
@@ -78,12 +79,13 @@ jx pictures thumbnail-light card.png # the card on a light page (optional)
 jx pictures mark mark.png            # the game's mark, kept with its transparency
 jx pictures hero add hero.gif        # one more picture for the home's hero (a list, GIFs too)
 jx pictures share-card card.png      # the link card (1200 x 630, optional: the platform draws one)
-jx pictures icon src/shared/icon.svg # the icon: browser tab, Studio, the playground's cards
+jx pictures icon jx/pictures/icon.svg # the icon: tab, Studio, the playground's cards
 ```
 
 A picture is a PNG, JPEG, WebP or GIF inside the game's folder. The build checks each one `jx.json` names and fails
-with one sentence when one is missing or is the wrong kind of file. Because they are under `public/`, the built page
-can show them too: `game.pictures` in `virtual:jx-game` gives each one's address (`/jx/mark.png`).
+with one sentence when one is missing or is the wrong kind of file. Nothing serves them from `public/`: the platform
+gets them at publish. A page that shows one reads its address from `game.pictures` in `virtual:jx-game`
+(`/jx/pictures/mark.png`), and the build then puts that file into its output.
 
 The icon is also a file of the game (`files.icon`). Keep it square and simple enough to read at 16 px: a few plain
 shapes, no text. The build inlines it into both pages, so the browser never fetches it after Play. Never write an icon
@@ -115,12 +117,12 @@ no address. `jx login` tells npm where the platform is.
 
 ```
 jx.json                     The game's settings and key files.                      <- name it first
-public/jx/                  The pictures: thumbnail, mark, hero (files.picturesDir).
+jx/pictures/                The pictures: icon, thumbnail, mark, hero (files.picturesDir).
 jx/levels.json              The level plan (files.levels).
 index.html                  HOME at /: the platform's landing page (PLAY, rooms, board). Forwards room links to /game.
 game.html                   THE GAME at /game.
 src/shared/game.ts          GAME_SLUG and the dev port.
-src/shared/icon.svg         The icon (files.icon).
+jx/pictures/icon.svg        The icon (files.icon).
 src/world/world.ts          The world as data: floor size, spawn pad, play area.    <- make it yours
 src/world/parts.ts          The objects placed in the world, one line each.         <- make it yours
 src/room-script/main.ts     The room script: one class, runs once per room.         <- your game's rules
@@ -159,7 +161,7 @@ Each test is bounded and memory-capped (`node --max-old-space-size=2048 --test -
 
 This folder is the room-script choice of `jx create` (`--from starter`, `--room-script`, or yes to its question). It
 is the Baseplate (`../baseplate`) plus its own room script, its `src/App.tsx`, its home's Fork block, its name, its
-pictures (`public/jx/`), its level plan (`jx/levels.json`) and their test (`test/content.test.mjs`). The
+pictures (`jx/pictures/`), its level plan (`jx/levels.json`) and their test (`test/content.test.mjs`). The
 CLI's kit check keeps every other file byte for byte the same as the Baseplate's. A fix goes into all three templates.
 
 To publish the starter itself, run `jx publish preview` (then `live`) from this folder after `jx install`.

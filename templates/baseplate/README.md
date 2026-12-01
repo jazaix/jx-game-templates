@@ -32,7 +32,7 @@ Pictures: `jx pictures thumb|hero|mark|icon <file>` (a hero can be a GIF). Updat
 |---|---|
 | `jx.json` | THE settings file: `slug` (the permanent id), `settings` (name, tagline, description, emoji, room size, watchers, keepPlaying, crewRoomAt, liveBranch), `files` (page, icon, dist) |
 | `src/shared/game.ts` | `GAME_SLUG` (the same slug) and the dev port. Nothing players read |
-| `src/shared/icon.svg` | The icon (`files.icon`): square, a few plain shapes, readable at 16 px. The build inlines it |
+| `jx/pictures/icon.svg` | The icon (`files.icon`): square, a few plain shapes, readable at 16 px. The build inlines it |
 | `src/world/` | The world as data, and the parts placed in it |
 | `src/home/home.css` | The home page's colours |
 
@@ -79,7 +79,7 @@ the sky and the sounds). The game's own code is wiring and data.
 
 1. `jx.json` `settings`: the name, the tagline, the description, the emoji. A new slug goes in `jx.json`,
    `package.json` and `src/shared/game.ts`, and the folder takes the same name. `jx check` tells you what you missed.
-2. `src/shared/icon.svg`: your icon.
+2. `jx/pictures/icon.svg`: your icon.
 3. `src/world/world.ts`: the floor size, the spawn pad, how far inside the edge the invisible walls stand.
 4. `src/world/parts.ts`: the objects in the world, one line each (a `block` or a `ramp`, with a position, a size, an
    optional turn and a colour). The platform draws each part and makes it solid from the same line. `npm test` checks

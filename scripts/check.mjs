@@ -106,10 +106,11 @@ const report = (file, line, why) => problems.push(`${file}${line ? `:${line}` : 
 
 /**
  * THE GAME'S PICTURES are the one kind of file that is not text (owner 2026-11-30: "the game repo owns all game
- * content"): a PNG, JPEG, WebP or GIF in a template's public/jx/ (jx.json files.picturesDir), small, and what its name
+ * content"): a PNG, JPEG, WebP or GIF in a template's jx/pictures/ (jx.json files.picturesDir; THE jx/ FOLDER, owner
+ * 2026-11-30: jx.json stays at the root, every other file of jx's is in jx/), small, and what its name
  * says it is (the file's own first bytes).
  */
-const PICTURE_FILE = /^templates\/[a-z0-9-]+\/public\/jx\/[a-z0-9-]+\.(png|jpe?g|webp|gif)$/;
+const PICTURE_FILE = /^templates\/[a-z0-9-]+\/jx\/pictures\/[a-z0-9-]+\.(png|jpe?g|webp|gif)$/;
 const PICTURE_MAX_BYTES = 100 * 1024;
 function pictureProblem(file) {
   const b = readFileSync(join(ROOT, file));
@@ -126,11 +127,11 @@ function pictureProblem(file) {
 }
 
 // 1. Content rules, every text file. A file that is not text is refused (a template is code and words), except the
-// game's pictures in public/jx/.
+// game's pictures in jx/pictures/.
 const files = walk(ROOT).map((p) => relative(ROOT, p).split('\\').join('/'));
 for (const file of files) {
   if (PICTURE_FILE.test(file)) { const why = pictureProblem(file); if (why) report(file, 0, why); continue; }
-  if (!TEXT.test(file)) { report(file, 0, 'not a text file this check reads (a template holds code and words, and its pictures in public/jx/)'); continue; }
+  if (!TEXT.test(file)) { report(file, 0, 'not a text file this check reads (a template holds code and words, and its pictures in jx/pictures/)'); continue; }
   const lines = readFileSync(join(ROOT, file), 'utf8').split('\n');
   lines.forEach((line, i) => {
     // An inline picture (a data: address in base64) is read as what it holds, not as a long string.
@@ -211,9 +212,11 @@ function templateRules(name, shown, at, jx, pkg) {
   for (const old of ['entry', 'dir']) if (old in jx) bad('jx.json', `"${old}" is the older key: use files.${old === 'entry' ? 'page' : 'dist'}`);
   if ('$schema' in jx) bad('jx.json', '"$schema" names a platform\'s address: jx settings pull writes it for the platform a developer uses');
   const files = jx.files ?? {};
-  if (files.page !== 'index.html' || files.dist !== 'dist' || files.icon !== 'src/shared/icon.svg') bad('jx.json', 'files must be { "page": "index.html", ["roomScript": "src/room-script/main.ts",] "icon": "src/shared/icon.svg", "dist": "dist" }');
+  if (files.page !== 'index.html' || files.dist !== 'dist' || files.icon !== 'jx/pictures/icon.svg') bad('jx.json', 'files must be { "page": "index.html", ["roomScript": "src/room-script/main.ts",] "icon": "jx/pictures/icon.svg", "dist": "dist" }');
+  // THE jx/ FOLDER (owner 2026-11-30): nothing of jx's at the root but jx.json, and no pictures in public/jx/
+  for (const old of ['jx-tasks.json', 'public/jx', 'src/shared/icon.svg']) if (existsSync(at(old))) bad(old, `the older place: it is in jx/ now (${old === 'jx-tasks.json' ? 'jx/tasks.json' : old === 'public/jx' ? 'jx/pictures/' : 'jx/pictures/icon.svg'})`);
   // the game's content in the repo (owner 2026-11-30): each picture and the levels file jx.json names is there, inside
-  // the template, and a picture is in files.picturesDir (public/jx), where jx pictures puts it
+  // the template, and a picture is in files.picturesDir (jx/pictures), where jx pictures puts it
   const named = [];
   for (const k of ['thumbnail', 'thumbnailLight', 'mark', 'shareCard']) if (files[k] !== undefined) named.push([`files.${k}`, files[k], true]);
   if (files.hero !== undefined) {
@@ -222,10 +225,10 @@ function templateRules(name, shown, at, jx, pkg) {
     else list.forEach((h, i) => named.push([`files.hero[${i}]`, h, true]));
   }
   if (files.levels !== undefined) named.push(['files.levels', files.levels, false]);
-  if (named.length && files.picturesDir !== 'public/jx') bad('jx.json', 'files.picturesDir is "public/jx" (where jx pictures puts a picture, served by the build too)');
+  if (named.length && files.picturesDir !== 'jx/pictures') bad('jx.json', 'files.picturesDir is "jx/pictures" (where jx pictures puts a picture; the build emits one a page shows)');
   for (const [key, rel, isPicture] of named) {
     if (typeof rel !== 'string' || rel.split('/').includes('..') || rel.startsWith('/')) { bad('jx.json', `${key} is a path inside the template, with no ".."`); continue; }
-    if (isPicture && !PICTURE_FILE.test(`${shown}/${rel}`)) bad('jx.json', `${key} names ${rel}: a picture is a .png, .jpg, .webp or .gif file in public/jx/`);
+    if (isPicture && !PICTURE_FILE.test(`${shown}/${rel}`)) bad('jx.json', `${key} names ${rel}: a picture is a .png, .jpg, .webp or .gif file in jx/pictures/`);
     else if (!isPicture && !/\.json$/.test(rel)) bad('jx.json', `${key} names ${rel}: the levels file is a .json file`);
     else if (!existsSync(at(rel))) bad('jx.json', `${key} names ${rel}, which is not there`);
   }
@@ -240,10 +243,10 @@ function templateRules(name, shown, at, jx, pkg) {
   const hasScript = existsSync(at('src/room-script/main.ts'));
   if (hasScript ? files.roomScript !== 'src/room-script/main.ts' : files.roomScript !== undefined) bad('jx.json', hasScript ? 'files.roomScript must name src/room-script/main.ts' : 'files.roomScript names a room script this template does not have');
   // the icon: square, small, plain shapes; and no icon written into a page by hand (the plugin inlines files.icon)
-  const svg = read('src/shared/icon.svg');
+  const svg = read('jx/pictures/icon.svg');
   const box = svg.match(/viewBox="0 0 (\d+) (\d+)"/);
-  if (!box || box[1] !== box[2]) bad('src/shared/icon.svg', 'the icon must be a square SVG (viewBox="0 0 64 64")');
-  if (svg.length > 2048 || /<(script|style|image|text|foreignObject|a)\b/i.test(svg)) bad('src/shared/icon.svg', 'the icon is a few plain shapes, readable at 16 px (no text, script, style or image)');
+  if (!box || box[1] !== box[2]) bad('jx/pictures/icon.svg', 'the icon must be a square SVG (viewBox="0 0 64 64")');
+  if (svg.length > 2048 || /<(script|style|image|text|foreignObject|a)\b/i.test(svg)) bad('jx/pictures/icon.svg', 'the icon is a few plain shapes, readable at 16 px (no text, script, style or image)');
   for (const page of ['index.html', 'game.html']) {
     const html = read(page).replace(/<!--[\s\S]*?-->/g, '');
     if (/rel="(icon|shortcut icon|apple-touch-icon)"/.test(html)) bad(page, 'an icon written by hand: the build inlines jx.json files.icon');
