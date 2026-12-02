@@ -20,6 +20,7 @@
     "page": "index.html",
     "icon": "jx/pictures/icon.svg",
     "levels": "jx/levels.json",
+    "tutorial": "jx/tutorial.json",
     "dist": "dist"
   },
   "build": "npm run build",

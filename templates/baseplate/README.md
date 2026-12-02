@@ -34,7 +34,8 @@ Pictures: `jx pictures thumb|hero|mark|icon <file>` (a hero can be a GIF). Updat
 | `src/shared/game.ts` | `GAME_SLUG` (the same slug) and the dev port. Nothing players read |
 | `jx/pictures/icon.svg` | The icon (`files.icon`): square, a few plain shapes, readable at 16 px. The build inlines it |
 | `jx/levels.json` | The levels (`files.levels`): one level here, its title, description and 16:9 card (`jx/pictures/levels/main.png`). `jx levels add` adds one, `jx pictures level <id> <file>` sets a card |
-| `jx/controls.json` | The keys: the game's own actions (`game`), changes to the platform's keys (`overrides`: a new key, or `null` to turn one off), the join tutorial's cards (`tutorial`) and the shortcuts hint's corner. `jx controls` lists the merged map, `jx help controls` the format |
+| `jx/controls.json` | The keys: the game's own actions (`game`), changes to the platform's keys (`overrides`: a new key, or `null` to turn one off) and the shortcuts hint's corner. `jx controls` lists the merged map, `jx help controls` the format |
+| `jx/tutorial.json` | The tutorial (`files.tutorial`): the pages a player reads before joining, over the world with the camera circling it. Each page has a title, a body, the keys it is about (control actions) and can show the player's body doing it (`demo`) or a picture or short video (`media`). `jx tutorial` lists them, `jx tutorial add` adds one, `jx help tutorial` the format |
 | `src/world/` | The world as data, and the parts placed in it |
 | `src/home/home.css` | The home page's colours |
 

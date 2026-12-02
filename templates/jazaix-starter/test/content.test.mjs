@@ -82,15 +82,27 @@ test('jx.json files.levels: the levels file, one level with its title, descripti
   assert.equal(jx.settings.gameLoop?.levels ?? jx.settings.gameLoop?.plan, undefined, 'the levels live in the file only (settings.gameLoop keeps only values)');
 });
 
-test('jx/controls.json: the keys file (no game action yet, no override), a two-card join tutorial, the hint in a corner', () => {
+test('jx/controls.json: the keys file (no game action yet, no override), the hint in a corner; the tutorial is its own file', () => {
   const c = JSON.parse(read('jx/controls.json'));
-  assert.deepEqual(Object.keys(c), ['game', 'overrides', 'tutorial', 'hint']);
+  assert.deepEqual(Object.keys(c), ['game', 'overrides', 'hint']);
   assert.deepEqual(c.game, []);
   assert.deepEqual(c.overrides, {});
-  assert.ok(c.tutorial.length >= 1 && c.tutorial.length <= 8, 'one to eight tutorial cards');
-  for (const t of c.tutorial) {
-    assert.ok(t.title.trim() && t.title.length <= 48, 'a title');
-    assert.ok(t.body.trim() && t.body.length <= 280, 'a body of at most 280 characters');
-  }
   assert.ok(['bottom-left', 'bottom-right', 'top-left', 'top-right'].includes(c.hint.corner), 'a HUD corner');
+});
+
+test('jx/tutorial.json: the pages a player reads before joining, each naming control actions, one with a live demo', () => {
+  assert.equal(jx.files.tutorial, 'jx/tutorial.json', 'jx.json names the tutorial file');
+  const t = JSON.parse(read('jx/tutorial.json'));
+  assert.deepEqual(Object.keys(t), ['show', 'essentials', 'pages']);
+  assert.equal(t.show, 'first-visit');
+  assert.equal(t.essentials, 'end');
+  assert.ok(t.pages.length >= 1 && t.pages.length <= 24, 'one to twenty-four pages');
+  const actions = ['move', 'jump', 'sprint', 'crouch', 'chat', 'emote', 'controls', 'menu'];
+  for (const p of t.pages) {
+    assert.ok(p.title.trim() && p.title.length <= 48, 'a title');
+    assert.ok(p.body.trim() && p.body.length <= 280, 'a body of at most 280 characters');
+    for (const k of p.keys ?? []) assert.ok(actions.includes(k), `${k} is a platform action (a rebind in jx/controls.json moves its cap)`);
+    if (p.demo) assert.ok(['idle', 'walk', 'run', 'jump', 'crouch'].includes(p.demo.clip) && (p.demo.at ?? 0) < (p.demo.loop ?? 2.4), 'a demo: a move, its key moment inside the loop');
+  }
+  assert.ok(t.pages.some((p) => p.demo), 'at least one page shows the body doing it');
 });
