@@ -108,7 +108,7 @@ card is a PNG, JPEG or WebP at 16:9 (`jx pictures level main <file>` puts one th
 level with `jx levels add`. The game reads them with `import { levels } from 'virtual:jx-game'` (each card at its
 address in the page). With a levels file, `settings.gameLoop` keeps only `values`.
 
-## Keys and the join tutorial
+## Keys and the tutorial
 
 `jx/controls.json` is the game's keys. The platform has its own (move W A S D, jump Space, chat T, the shortcuts card
 Shift + ?, ...); the file adds the game's actions and changes any platform key:
@@ -116,15 +116,33 @@ Shift + ?, ...); the file adds the game's actions and changes any platform key:
 ```json
 { "game": [{ "action": "kick", "keys": ["KeyF"], "label": "Kick", "group": "Ball", "mode": "tap" }],
   "overrides": { "jump": null },
-  "tutorial": [{ "title": "Welcome", "body": "Walk around and say hello.", "keys": ["move", "chat"] }],
   "hint": { "corner": "bottom-left" } }
 ```
 
 Keys are `KeyboardEvent.code` names (`KeyF`, `Digit1`, `Space`, `ShiftLeft`, `Mouse0`); `null` turns a platform key
 off; two actions on one key stop the build. The game listens through the same map (`useJxAction('kick', () => ...)`
-from `@jazaix/jx-sdk-react`), so the shortcuts card (GAME and PLATFORM tabs) always shows the keys that work. The
-`tutorial` cards show once per browser before Play, then the platform's essential keys; the card opens them again.
+from `@jazaix/jx-sdk-react`), so the shortcuts card (GAME and PLATFORM tabs) always shows the keys that work.
 `jx controls` lists the merged map.
+
+`jx/tutorial.json` is the tutorial: the pages a player reads before joining, already in the game's scene, with the
+camera slowly circling the world behind them. Any number of pages:
+
+```json
+{ "show": "first-visit", "essentials": "end",
+  "view": { "center": [0, 0, 0], "radius": 16, "height": 7, "speed": 6 },
+  "pages": [{ "title": "Kick", "body": "Run at the ball and kick it.", "keys": ["kick", "sprint"],
+              "demo": { "clip": "run", "at": 0.6, "loop": 2.4,
+                        "props": [{ "shape": "ball", "size": 0.22, "position": [0, 0, 0.7], "motion": "kick" }] },
+              "media": "jx/pictures/tutorial/kick.webm" }] }
+```
+
+A page's `keys` name control actions (a rebind in `jx/controls.json` moves the caps) or keys. `demo` is a small live
+picture of the player's own body doing it (`clip`: `idle`, `walk`, `run`, `jump`, `crouch`, or a named animation such
+as `upset` or `dance-hiphop`), with the caps lighting up `at` seconds into each loop. `media` is a picture, a GIF or a
+short muted WebM or MP4 under `jx/pictures/tutorial/`. `view` is the circle the camera rides (leave it out and it
+circles the spawn). The last page's button is Play. It shows once per browser (`show`), the shortcuts card opens it
+again in the game (How to play), and the platform's own keys page comes last (`essentials`). `jx tutorial` lists the
+pages, `jx tutorial add` adds one, `jx help tutorial` has every key.
 
 ## Keep it up to date
 

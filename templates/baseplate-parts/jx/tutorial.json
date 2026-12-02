@@ -1,0 +1,33 @@
+{
+  "show": "first-visit",
+  "essentials": "end",
+  "pages": [
+    {
+      "id": "welcome",
+      "title": "Welcome",
+      "body": "Walk around, meet everyone in the room and say hello in the chat.",
+      "keys": [
+        "move",
+        "chat"
+      ],
+      "demo": {
+        "clip": "walk",
+        "loop": 3.2
+      }
+    },
+    {
+      "id": "jump",
+      "title": "Jump and sprint",
+      "body": "Jump over things, and hold sprint to move faster.",
+      "keys": [
+        "jump",
+        "sprint"
+      ],
+      "demo": {
+        "clip": "jump",
+        "at": 0.4,
+        "loop": 2
+      }
+    }
+  ]
+}

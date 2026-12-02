@@ -40,6 +40,7 @@
     "mark": "jx/pictures/mark.png",
     "hero": ["jx/pictures/hero-1.png", "jx/pictures/hero-2.png"],
     "levels": "jx/levels.json",
+    "tutorial": "jx/tutorial.json",
     "picturesDir": "jx/pictures",
     "dist": "dist"
   },
