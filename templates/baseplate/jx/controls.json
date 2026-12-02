@@ -1,0 +1,25 @@
+{
+  "game": [],
+  "overrides": {},
+  "tutorial": [
+    {
+      "title": "Welcome",
+      "body": "Walk around, meet everyone in the room and say hello in the chat.",
+      "keys": [
+        "move",
+        "jump",
+        "chat"
+      ]
+    },
+    {
+      "title": "Shortcuts",
+      "body": "Every key, the platform's and this game's, is on the shortcuts card. Open it any time.",
+      "keys": [
+        "controls"
+      ]
+    }
+  ],
+  "hint": {
+    "corner": "bottom-left"
+  }
+}
