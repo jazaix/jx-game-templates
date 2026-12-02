@@ -108,6 +108,24 @@ card is a PNG, JPEG or WebP at 16:9 (`jx pictures level main <file>` puts one th
 level with `jx levels add`. The game reads them with `import { levels } from 'virtual:jx-game'` (each card at its
 address in the page). With a levels file, `settings.gameLoop` keeps only `values`.
 
+## Keys and the join tutorial
+
+`jx/controls.json` is the game's keys. The platform has its own (move W A S D, jump Space, chat T, the shortcuts card
+Shift + ?, ...); the file adds the game's actions and changes any platform key:
+
+```json
+{ "game": [{ "action": "kick", "keys": ["KeyF"], "label": "Kick", "group": "Ball", "mode": "tap" }],
+  "overrides": { "jump": null },
+  "tutorial": [{ "title": "Welcome", "body": "Walk around and say hello.", "keys": ["move", "chat"] }],
+  "hint": { "corner": "bottom-left" } }
+```
+
+Keys are `KeyboardEvent.code` names (`KeyF`, `Digit1`, `Space`, `ShiftLeft`, `Mouse0`); `null` turns a platform key
+off; two actions on one key stop the build. The game listens through the same map (`useJxAction('kick', () => ...)`
+from `@jazaix/jx-sdk-react`), so the shortcuts card (GAME and PLATFORM tabs) always shows the keys that work. The
+`tutorial` cards show once per browser before Play, then the platform's essential keys; the card opens them again.
+`jx controls` lists the merged map.
+
 ## Keep it up to date
 
 `jx upgrade` moves the game to the platform's newest version. It shows what changes first. The platform packages are

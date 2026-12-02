@@ -81,3 +81,16 @@ test('jx.json files.levels: the levels file, one level with its title, descripti
   }
   assert.equal(jx.settings.gameLoop?.levels ?? jx.settings.gameLoop?.plan, undefined, 'the levels live in the file only (settings.gameLoop keeps only values)');
 });
+
+test('jx/controls.json: the keys file (no game action yet, no override), a two-card join tutorial, the hint in a corner', () => {
+  const c = JSON.parse(read('jx/controls.json'));
+  assert.deepEqual(Object.keys(c), ['game', 'overrides', 'tutorial', 'hint']);
+  assert.deepEqual(c.game, []);
+  assert.deepEqual(c.overrides, {});
+  assert.ok(c.tutorial.length >= 1 && c.tutorial.length <= 8, 'one to eight tutorial cards');
+  for (const t of c.tutorial) {
+    assert.ok(t.title.trim() && t.title.length <= 48, 'a title');
+    assert.ok(t.body.trim() && t.body.length <= 280, 'a body of at most 280 characters');
+  }
+  assert.ok(['bottom-left', 'bottom-right', 'top-left', 'top-right'].includes(c.hint.corner), 'a HUD corner');
+});
