@@ -124,25 +124,29 @@ off; two actions on one key stop the build. The game listens through the same ma
 from `@jazaix/jx-sdk-react`), so the shortcuts card (GAME and PLATFORM tabs) always shows the keys that work.
 `jx controls` lists the merged map.
 
-`jx/tutorial.json` is the tutorial: the pages a player reads before joining, already in the game's scene, with the
-camera slowly circling the world behind them. Any number of pages:
+`jx/tutorial.json` is the tutorial: the pages a player reads before joining, in the middle of the screen over the
+game's own world, which is dimmed and slowly circling behind them. **One big picture per page, the keys beside it**:
+the picture on the left, and on the right the title in big type, a short body and the page's keys as large caps.
+Any number of pages:
 
 ```json
 { "show": "first-visit", "essentials": "end",
   "view": { "center": [0, 0, 0], "radius": 16, "height": 7, "speed": 6 },
   "pages": [{ "title": "Kick", "body": "Run at the ball and kick it.", "keys": ["kick", "sprint"],
-              "demo": { "clip": "run", "at": 0.6, "loop": 2.4,
-                        "props": [{ "shape": "ball", "size": 0.22, "position": [0, 0, 0.7], "motion": "kick" }] },
-              "media": "jx/pictures/tutorial/kick.webm" }] }
+              "media": "jx/pictures/tutorial/kick.webp" }] }
 ```
 
-A page's `keys` name control actions (a rebind in `jx/controls.json` moves the caps) or keys. `demo` is a small live
-picture of the player's own body doing it (`clip`: `idle`, `walk`, `run`, `jump`, `crouch`, or a named animation such
-as `upset` or `dance-hiphop`), with the caps lighting up `at` seconds into each loop. `media` is a picture, a GIF or a
-short muted WebM or MP4 under `jx/pictures/tutorial/`. `view` is the circle the camera rides (leave it out and it
-circles the spawn). The last page's button is Play. It shows once per browser (`show`), the shortcuts card opens it
-again in the game (How to play), and the platform's own keys page comes last (`essentials`). `jx tutorial` lists the
-pages, `jx tutorial add` adds one, `jx help tutorial` has every key.
+`media` is the page's picture: a PNG, JPEG or WebP under `jx/pictures/tutorial/`, 16:9 (1280 x 720 or 1920 x 1080;
+another shape is fitted whole, never cropped). **Make the pictures with screenshots of your game.** The three that
+come with this starter (`welcome.webp`, `jump.webp`, `chat.webp`) are placeholder drawings: play the game, take a
+screenshot of the moment each page is about, and put it in their place. A page with no `media` leaves the picture's
+place clear, and the game's world shows there. A page's `keys` name control actions (a rebind in `jx/controls.json`
+moves the caps) or keys; keep the body to a sentence or two. `view` is the circle the camera rides (leave it out and
+it circles the spawn). The last page's button is Play. It shows once per browser (`show`), the shortcuts card opens
+it again in the game (How to play), and the platform's own keys page comes last (`essentials`). The pages wear the
+platform's look, and the game's theme (`defineJxGuiTheme`) re-themes them with the rest of the platform UI.
+`jx tutorial` lists the pages, `jx tutorial add "Title" "Body" --keys kick --media shot.png` adds one, `jx help
+tutorial` has every key.
 
 ## Keep it up to date
 

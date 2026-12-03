@@ -35,8 +35,13 @@ exactly that version.
   "title", "description", "card": "jx/pictures/levels/main.png" }] }`, one level whose card is a 16:9 picture in
   `jx/pictures/levels/` (at most 100 KB here). `jx create` gives the one level the new game's name. The checklist item
   "Levels in jx/levels.json" is then done in a new game.
+- Every template has its tutorial file (owner 2026-12-03: "just images, nice big images and something on the side
+  with the keyboard shortcuts"): `jx/tutorial.json`, three pages (move, jump and sprint, chat), each one big picture
+  with its keys beside it. The pictures are 1280 x 720 WebP drawings in `jx/pictures/tutorial/` (at most 100 KB
+  here): placeholders a new game replaces with screenshots of itself. No `demo`, no video.
 - The `jx/` folder (owner 2026-11-30): `jx.json` stays at the root, like `package.json`; every other file of jx's is in
-  `jx/`: `jx/pictures/` (the icon, the pictures, the level cards in `jx/pictures/levels/`), `jx/levels.json` and `jx/tasks.json`
+  `jx/`: `jx/pictures/` (the icon, the pictures, the level cards in `jx/pictures/levels/`, the tutorial's pictures in
+  `jx/pictures/tutorial/`), `jx/levels.json`, `jx/tutorial.json` and `jx/tasks.json`
   (the checklist `jx init` writes in a new game). Nothing of jx's is in `public/`. `.jx/` is another folder: local
   state, git-ignored.
 - The name and tagline come from `jx.json` through `import { game } from 'virtual:jx-game'`, and `%GAME_TITLE%` in

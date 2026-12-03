@@ -5,29 +5,30 @@
     {
       "id": "welcome",
       "title": "Welcome",
-      "body": "Walk around, meet everyone in the room and say hello in the chat.",
+      "body": "Walk around and meet everyone else in the room.",
       "keys": [
-        "move",
-        "chat"
+        "move"
       ],
-      "demo": {
-        "clip": "walk",
-        "loop": 3.2
-      }
+      "media": "jx/pictures/tutorial/welcome.webp"
     },
     {
       "id": "jump",
       "title": "Jump and sprint",
-      "body": "Jump over things, and hold sprint to move faster.",
+      "body": "Jump to get over things. Hold sprint to move faster.",
       "keys": [
         "jump",
         "sprint"
       ],
-      "demo": {
-        "clip": "jump",
-        "at": 0.4,
-        "loop": 2
-      }
+      "media": "jx/pictures/tutorial/jump.webp"
+    },
+    {
+      "id": "chat",
+      "title": "Say hello",
+      "body": "Open the chat and talk to the room.",
+      "keys": [
+        "chat"
+      ],
+      "media": "jx/pictures/tutorial/chat.webp"
     }
   ]
 }

@@ -90,19 +90,29 @@ test('jx/controls.json: the keys file (no game action yet, no override), the hin
   assert.ok(['bottom-left', 'bottom-right', 'top-left', 'top-right'].includes(c.hint.corner), 'a HUD corner');
 });
 
-test('jx/tutorial.json: the pages a player reads before joining, each naming control actions, one with a live demo', () => {
+test('jx/tutorial.json: the pages a player reads before joining, one big picture each, the keys beside it', () => {
   assert.equal(jx.files.tutorial, 'jx/tutorial.json', 'jx.json names the tutorial file');
   const t = JSON.parse(read('jx/tutorial.json'));
   assert.deepEqual(Object.keys(t), ['show', 'essentials', 'pages']);
   assert.equal(t.show, 'first-visit');
   assert.equal(t.essentials, 'end');
-  assert.ok(t.pages.length >= 1 && t.pages.length <= 24, 'one to twenty-four pages');
+  assert.equal(t.pages.length, 3, 'three pages to start from');
   const actions = ['move', 'jump', 'sprint', 'crouch', 'chat', 'emote', 'controls', 'menu'];
   for (const p of t.pages) {
     assert.ok(p.title.trim() && p.title.length <= 48, 'a title');
-    assert.ok(p.body.trim() && p.body.length <= 280, 'a body of at most 280 characters');
-    for (const k of p.keys ?? []) assert.ok(actions.includes(k), `${k} is a platform action (a rebind in jx/controls.json moves its cap)`);
-    if (p.demo) assert.ok(['idle', 'walk', 'run', 'jump', 'crouch'].includes(p.demo.clip) && (p.demo.at ?? 0) < (p.demo.loop ?? 2.4), 'a demo: a move, its key moment inside the loop');
+    assert.ok(p.body.trim() && p.body.length <= 120, 'a short body: a sentence or two beside the picture');
+    assert.ok(p.keys?.length, 'the keys the page is about');
+    for (const k of p.keys) assert.ok(actions.includes(k), `${k} is a platform action (a rebind in jx/controls.json moves its cap)`);
+    assert.equal(p.demo, undefined, 'no live demo: a page is a picture');
+    // THE PICTURE: a WebP in jx/pictures/tutorial/, 1280 x 720 (16:9), small
+    assert.match(p.media, /^jx\/pictures\/tutorial\/[a-z0-9-]+\.webp$/, 'a picture in jx/pictures/tutorial/');
+    const bytes = readFileSync(join(root, p.media));
+    assert.equal(bytes.subarray(0, 4).toString('latin1') + bytes.subarray(8, 12).toString('latin1'), 'RIFFWEBP', `${p.media} is a WebP`);
+    assert.ok(bytes.length > 4000 && bytes.length <= MAX_BYTES, `${p.media} is a real picture and small (at most 100 KB)`);
+    const vp8 = bytes.indexOf('VP8 ');   // lossy WebP: the frame's size is in its header
+    assert.ok(vp8 > 0, `${p.media} is a still picture`);
+    const w = bytes.readUInt16LE(vp8 + 14) & 0x3fff, h = bytes.readUInt16LE(vp8 + 16) & 0x3fff;
+    assert.deepEqual([w, h], [1280, 720], `${p.media} is 1280 x 720`);
   }
-  assert.ok(t.pages.some((p) => p.demo), 'at least one page shows the body doing it');
+  assert.equal(new Set(t.pages.map((p) => p.media)).size, t.pages.length, 'a picture of its own for every page');
 });

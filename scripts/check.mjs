@@ -110,8 +110,9 @@ const report = (file, line, why) => problems.push(`${file}${line ? `:${line}` : 
  * 2026-11-30: jx.json stays at the root, every other file of jx's is in jx/), small, and what its name
  * says it is (the file's own first bytes).
  */
-// the level cards are in jx/pictures/levels/ (jx pictures level <id> <file> puts one there)
-const PICTURE_FILE = /^templates\/[a-z0-9-]+\/jx\/pictures\/(levels\/)?[a-z0-9_-]+\.(png|jpe?g|webp|gif)$/;
+// the level cards are in jx/pictures/levels/ (jx pictures level <id> <file> puts one there), the tutorial's pictures
+// (one per page: jx/tutorial.json `media`) in jx/pictures/tutorial/
+const PICTURE_FILE = /^templates\/[a-z0-9-]+\/jx\/pictures\/((levels|tutorial)\/)?[a-z0-9_-]+\.(png|jpe?g|webp|gif)$/;
 const PICTURE_MAX_BYTES = 100 * 1024;
 function pictureProblem(file) {
   const b = readFileSync(join(ROOT, file));
