@@ -138,7 +138,7 @@ Any number of pages:
 
 `media` is the page's picture: a PNG, JPEG or WebP under `jx/pictures/tutorial/`, 16:9 (1280 x 720 or 1920 x 1080;
 another shape is fitted whole, never cropped). **Make the pictures with screenshots of your game.** The three that
-come with this starter (`welcome.webp`, `jump.webp`, `chat.webp`) are placeholder drawings: play the game, take a
+come with this starter (`welcome.webp`, `jump.webp`, `chat.webp`) are placeholder pictures of the platform's player: play the game, take a
 screenshot of the moment each page is about, and put it in their place. A page with no `media` leaves the picture's
 place clear, and the game's world shows there. A page's `keys` name control actions (a rebind in `jx/controls.json`
 moves the caps) or keys; keep the body to a sentence or two. `view` is the circle the camera rides (leave it out and
