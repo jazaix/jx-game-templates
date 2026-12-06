@@ -1,5 +1,9 @@
 // THE WORLD: a sky, a big floor, one spawn pad and the parts. Every piece is a platform component; the numbers are
 // world.ts and the parts are parts.ts.
+// The sky and the floor are library pieces the game picks: these two lines ship them (the daylight sky, its panorama,
+// the plate and its texture). Without them <JxEnvironment> is the light only and <JxBaseplate> draws nothing.
+import '@jazaix/jx-sdk-react/sky';
+import '@jazaix/jx-sdk-react/baseplate';
 import { JxEnvironment, JxBaseplate, JxPlayerSpawn, JxParts } from '@jazaix/jx-sdk-react';
 import { FLOOR_SIZE, SPAWN_PAD } from './world.ts';
 import { PARTS } from './parts.ts';
