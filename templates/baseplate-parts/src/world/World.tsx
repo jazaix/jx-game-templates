@@ -1,7 +1,9 @@
 // THE WORLD: a sky, a big floor, one spawn pad and the parts. Every piece is a platform component; the numbers are
 // world.ts and the parts are parts.ts.
-// The sky and the floor are library pieces the game picks: these two lines ship them (the daylight sky, its panorama,
-// the plate and its texture). Without them <JxEnvironment> is the light only and <JxBaseplate> draws nothing.
+// The sky and the floor are library pieces the game picks: these two lines ship them (the daylight sky, drawn
+// procedurally with no image file, the plate and its texture). Without them <JxEnvironment> is the light only and
+// <JxBaseplate> draws nothing. A game whose sky draws the default panorama image imports
+// '@jazaix/jx-sdk-react/sky/panorama' instead of '/sky' (it ships a 1.1 MB file and loads it before Play).
 import '@jazaix/jx-sdk-react/sky';
 import '@jazaix/jx-sdk-react/baseplate';
 import { JxEnvironment, JxBaseplate, JxPlayerSpawn, JxParts } from '@jazaix/jx-sdk-react';
@@ -11,7 +13,7 @@ import { PARTS } from './parts.ts';
 export function World() {
   return (
     <>
-      {/* The sky and the light, as one named mood (sun, ambient, shadows, panorama, haze). */}
+      {/* The sky and the light, as one named mood (sun, ambient, shadows, sky, haze). */}
       <JxEnvironment name="daylight" />
       {/* The floor, and the ground under the player: the plate hands its size to the player's own physics world, so
           the walkable ground is as large as the floor that is drawn. physics={false}: this game has no scene-wide
