@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_LINES = 250;
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const NAME = 'jazaix-game-templates';
 const TEXT = /\.(md|json|mjs|cjs|js|jsx|ts|tsx|html?|css|svg|txt|ya?ml)$|(^|\/)\.(gitignore|npmrc)$/i;
 const PLATFORM_SCOPE = '@jazaix/';
