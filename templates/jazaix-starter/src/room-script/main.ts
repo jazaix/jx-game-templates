@@ -16,7 +16,7 @@
 // verified account id, or null), this.keepPlaying(), this.log(...), this.endRound(), this.room.now() (room time).
 // No Node API, no Date.now() (this.room.now()), no Math.random(), no timer: deadlines are numbers on `this`. A method
 // that throws loses its own work, so bad input is dropped, never thrown on.
-import { JxRoomScript, defineJxBoard, type JxRoundRecord } from '@jazaix/jx-sdk/room-script';
+import { JxRoomScript, defineJxBoard, type JxRoundRecord } from '@jazaix/jx-sdk-core/room-script';
 import { ROOM_STATE, ROOM_SYNC } from '../shared/room-events.ts';
 
 /** This script's build, compared by the page's handshake when it knows its own (null: no comparison). */

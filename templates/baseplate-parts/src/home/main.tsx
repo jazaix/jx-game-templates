@@ -9,7 +9,7 @@
 // LIGHT: the platform page comes from its own entry ('@jazaix/jx-sdk-react/game-home', never the main one), so no
 // three.js, R3F or Rapier is in this page's chunk. The name picked here is the same stored name the game page reads, so /game never asks again.
 import { createRoot } from 'react-dom/client';
-import { setJxLaunchSeat } from '@jazaix/jx-sdk';
+import { setJxLaunchSeat } from '@jazaix/jx-sdk-core';
 import { JxGameHome, installJxMobilePage } from '@jazaix/jx-sdk-react/game-home';
 import { game } from 'virtual:jx-game';
 import { GAME_SLUG } from '../shared/game.ts';

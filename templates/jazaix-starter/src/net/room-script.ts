@@ -3,7 +3,7 @@
 // The room's script runs on the platform's room host (serverHosted): the page never runs it, it is a bridge. After each
 // join the page asks (ROOM_SYNC) until the script answers (ROOM_STATE); the platform announces every status of that
 // handshake (asking, ready, stalled). 'ready' opens the gate's 'script:catchup' phase (src/App.tsx).
-import { eventBus } from '@jazaix/jx-sdk';
+import { eventBus } from '@jazaix/jx-sdk-core';
 import { onJxRoomScriptStatus, type JxRemoteScriptNetHandshake } from '@jazaix/jx-sdk-react';
 import roomScript from '../room-script/main.ts';
 import { ROOM_STATE, ROOM_SYNC } from '../shared/room-events.ts';

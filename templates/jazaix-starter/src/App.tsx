@@ -10,7 +10,7 @@
 // What this starter leaves out, on purpose: tools, a lobby page, health.
 import { useEffect, useMemo, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { getJxLaunchSeat, jxLaunchReady, jxLobbyRoomFull, resolveJxPlayerName } from '@jazaix/jx-sdk';
+import { getJxLaunchSeat, jxLaunchReady, jxLobbyRoomFull, resolveJxPlayerName } from '@jazaix/jx-sdk-core';
 import {
   JxProvider, JxWorld, JxScene, JxGraphicsQuality, JxSessionReport, JxDevConsole, JxRemoteScriptNet,
   JxReadyProvider, JxReadyFirstFrame, JxReadyGpuWarm, JxLoadingScreen, jxArrivedToPlay, jxFreshBuild,

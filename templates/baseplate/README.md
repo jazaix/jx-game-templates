@@ -75,7 +75,7 @@ It is multiplayer with **no server-side code of its own**. The engine's built-in
 players, places each one on the spawn pad, relays positions and carries the chat (with history for late joiners).
 The whole game is static files, which is exactly what `jx publish` uploads.
 
-Every piece on screen is a platform component (`@jazaix/jx-sdk` and `@jazaix/jx-sdk-react`, which carries the avatar,
+Every piece on screen is a platform component (`@jazaix/jx-sdk-core` and `@jazaix/jx-sdk-react`, which carries the avatar,
 the sky and the sounds). The game's own code is wiring and data.
 
 ## Make it yours

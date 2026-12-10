@@ -4,7 +4,7 @@
 //
 // The SDK comes from the package name on purpose: the page's bridge reads the registry of the ONE SDK instance the
 // build uses, and the room script's bundle and the node tests resolve the same name.
-import { defineJxRemoteScriptEvents } from '@jazaix/jx-sdk';
+import { defineJxRemoteScriptEvents } from '@jazaix/jx-sdk-core';
 
 /** name -> type byte. C = the page, S = the room script. */
 export const ROOM_EVENT_BYTES = Object.freeze({

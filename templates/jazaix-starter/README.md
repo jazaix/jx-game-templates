@@ -147,7 +147,7 @@ pages, `jx tutorial add` adds one, `jx help tutorial` has every key.
 ## Keep it up to date
 
 `jx upgrade` moves the game to the platform's newest version. It shows what changes first. The platform packages are
-pinned by plain version in `package.json`: `@jazaix/jx-sdk`, `@jazaix/jx-sdk-react`, and the jx command itself as
+pinned by plain version in `package.json`: `@jazaix/jx-sdk-core`, `@jazaix/jx-sdk-react`, and the jx command itself as
 `jazaix` (`npm:@jazaix/jazaix@<version>`). `.npmrc` says `omit-lockfile-registry-resolved=true`, so the lockfile names
 no address. `jx login` tells npm where the platform is.
 
@@ -173,7 +173,7 @@ test/                       The game's own tests (npm test).
 
 ## The room script
 
-`src/room-script/main.ts` is one class that extends `JxRoomScript` (`@jazaix/jx-sdk/room-script`). The platform runs
+`src/room-script/main.ts` is one class that extends `JxRoomScript` (`@jazaix/jx-sdk-core/room-script`). The platform runs
 it once per room, beside the engine. It is the one place for what every player must agree on: a clock, rounds,
 scores. This one answers the page's ask (so the loading gate knows it is there) and keeps a board: the time each
 signed-in player spends in the room, posted every ten minutes of room time.

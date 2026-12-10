@@ -6,7 +6,7 @@
 //   2. `registerJxSounds` (jx-sdk) hands the service the ones this game plays (audio/cues.ts).
 // The loading gate's sounds phase (useJxSoundsPhase in App.tsx) then downloads and decodes them before Play, so the
 // first chime after Play costs no request. The footsteps are not here: they belong to the player's body.
-import { registerJxSounds } from '@jazaix/jx-sdk';
+import { registerJxSounds } from '@jazaix/jx-sdk-core';
 import { jxSoundManifest } from '@jazaix/jx-sdk-react/sounds';
 import { PLATFORM_CUES, missingSounds, pickSounds } from './cues.ts';
 

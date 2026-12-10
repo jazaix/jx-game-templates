@@ -3,7 +3,7 @@
 // No tools, no weapons: the local player has no loadout and stands in the platform's civilian presentation
 // (unarmed, the player's own saved avatar, free to walk). The seam for tools is the `loadout` prop below.
 import { useCallback, useRef, useState } from 'react';
-import { encodeJxPlayerInput, JX_INPUT } from '@jazaix/jx-sdk';
+import { encodeJxPlayerInput, JX_INPUT } from '@jazaix/jx-sdk-core';
 import {
   JxPlayer, JxRemotePlayers, JX_CIVILIAN, JX_INPUT_LOCK, createPosePacer, endJxBootErrorOverlay, jxPartColliders, useJx,
   useJxMyName, useJxState,

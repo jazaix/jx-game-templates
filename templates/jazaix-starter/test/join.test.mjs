@@ -5,7 +5,7 @@ import { jxPlatformEntry } from '@jazaix/jx-sdk-react/checks';
 
 const NEEDS_BUNDLER = 'this platform entry needs a bundler here (the package is linked as source)';
 import { joinArgs, roomFromSearch, roomUrl, PLAY_ORIGINS } from '../src/net/join.ts';
-import { getJxDevRoom, jxDevRoomJoin } from '@jazaix/jx-sdk';
+import { getJxDevRoom, jxDevRoomJoin } from '@jazaix/jx-sdk-core';
 
 test('no room in the link: a quick join (the engine picks the room)', () => {
   assert.deepEqual(joinArgs('', 'Ann'), { name: 'Ann', quickJoin: true });

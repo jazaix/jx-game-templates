@@ -15,7 +15,7 @@ own folder, with its own tests and README.
 `manifest.json` lists them with this set's version, the platform version every template pins (`platform`), and each
 one's name, label, description, aliases (`starter` and the older `baseplate-script` name the Jazaix Starter) and
 variants (`parts`, `room-script`: what the template adds to the Baseplate). Every template pins the platform packages
-(`@jazaix/jx-sdk`, `@jazaix/jx-sdk-react`, and the jx command as `jazaix`, `npm:@jazaix/jazaix@<version>`) at
+(`@jazaix/jx-sdk-core`, `@jazaix/jx-sdk-react`, and the jx command as `jazaix`, `npm:@jazaix/jazaix@<version>`) at
 exactly that version.
 
 ## What every template shows
@@ -59,7 +59,7 @@ exactly that version.
 
 ## How the platform packages install
 
-`package.json` pins `@jazaix/jx-sdk` and `@jazaix/jx-sdk-react` by plain version, the same text on every machine and
+`package.json` pins `@jazaix/jx-sdk-core` and `@jazaix/jx-sdk-react` by plain version, the same text on every machine and
 every platform: never a path, never an address. npm finds them on the platform you use: `jx login` (and `jx use`)
 writes one line in your npm config, `@jazaix:registry=<your platform>/api/npm/`, so switching platforms never changes a
 game's pins. Each template's `.npmrc` says `omit-lockfile-registry-resolved=true`, so `package-lock.json` names no

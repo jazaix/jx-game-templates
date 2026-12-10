@@ -1,10 +1,10 @@
 // THE ROOM SCRIPT (src/room-script/main.ts, a JxRoomScript class) and its wiring in the page. The script runs under
 // the platform's own runner, the loop the room host uses: no engine, no worker and no browser here. On this computer
-// `jx dev` runs it itself (the platform's local runner, @jazaix/jx-sdk/room-script/local), and `jx push` publishes it
+// `jx dev` runs it itself (the platform's local runner, @jazaix/jx-sdk-core/room-script/local), and `jx push` publishes it
 // with the page.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createJxRemoteScriptRunner, jxBoardOf, jxRoomScriptShape } from '@jazaix/jx-sdk/room-script';
+import { createJxRemoteScriptRunner, jxBoardOf, jxRoomScriptShape } from '@jazaix/jx-sdk-core/room-script';
 import { jxGameFiles } from '@jazaix/jx-sdk-react/checks';
 import roomScript, { BOARD, SCRIPT_BUILD, STRETCH_SECONDS } from '../src/room-script/main.ts';
 import { ROOM_EVENT_BYTES, ROOM_STATE, ROOM_SYNC } from '../src/shared/room-events.ts';

@@ -1,6 +1,6 @@
 // THE PAGE'S ONE PLATFORM CLIENT. The config is /jx.config.js (window.__JX_CONFIG__), which the SDK read at load:
 // the local key file in development, the platform's generated file on a published host.
-import { createJxClient, getConfig, JX_PLAYER_SCHEMA } from '@jazaix/jx-sdk';
+import { createJxClient, getConfig, JX_PLAYER_SCHEMA } from '@jazaix/jx-sdk-core';
 
 let client: ReturnType<typeof createJxClient> | null = null;
 

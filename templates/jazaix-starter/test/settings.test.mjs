@@ -49,8 +49,8 @@ test('the name is jx.json\'s: the code reads virtual:jx-game and keeps no consta
 
 test('the platform pins: plain versions, one platform version, the CLI by alias, no address in the lockfile', () => {
   const pkg = JSON.parse(read('package.json'));
-  const sdk = pkg.dependencies['@jazaix/jx-sdk'];
-  assert.match(sdk, /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/, '@jazaix/jx-sdk by plain version');
+  const sdk = pkg.dependencies['@jazaix/jx-sdk-core'];
+  assert.match(sdk, /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/, '@jazaix/jx-sdk-core by plain version');
   assert.equal(pkg.dependencies['@jazaix/jx-sdk-react'], sdk, 'one platform version');
   assert.equal(pkg.devDependencies.jazaix, `npm:@jazaix/jazaix@${sdk}`, 'the jx command, from the same platform');
   assert.equal(pkg.scripts['dev'], 'jazaix dev', 'npm run dev starts jx dev');
