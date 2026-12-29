@@ -45,6 +45,10 @@ exactly that version.
   A setting the platform would refuse (a tagline over 90 characters...) stops `vite build` at its start.
 - The room script (Jazaix Starter) is a `JxRoomScript` class at `src/room-script/main.ts` that exports its `BOARD` and
   reads `this.keepPlaying()`.
+- The wire precision (Wire Canon v1): `src/shared/network.ts` holds the game's one `NETWORK_PRECISION` (every non-integer
+  number rounded to 3 decimals, `seed` kept exact). The page sets it in `src/net/client.ts` with `configureJxNetPrecision`
+  before its client is made (`test/network.test.mjs`); the Jazaix Starter's room script exports it as `JX_NET_PRECISION`
+  and sends a round's `match:phase` frame through `createJxMatchPhaseFramer` (`sendPhase`).
 - HOME is `<JxGameHome>`: the platform's values (name, mark, hero, board, room size) first, the game's own as the
   fallback.
 - The README's flow: `jx create`, `jx dev`, `jx publish preview` (and `--branch`), merge to `main`, `jx publish live`;

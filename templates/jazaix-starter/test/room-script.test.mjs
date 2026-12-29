@@ -6,7 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createJxRemoteScriptRunner, jxBoardOf, jxRoomScriptShape } from '@jazaix/jx-sdk-core/room-script';
 import { jxGameFiles } from '@jazaix/jx-sdk-react/checks';
-import roomScript, { BOARD, SCRIPT_BUILD, STRETCH_SECONDS } from '../src/room-script/main.ts';
+import roomScript, { BOARD, JX_NET_PRECISION, SCRIPT_BUILD, STRETCH_SECONDS } from '../src/room-script/main.ts';
+import { NETWORK_PRECISION } from '../src/shared/network.ts';
 import { ROOM_EVENT_BYTES, ROOM_STATE, ROOM_SYNC } from '../src/shared/room-events.ts';
 
 const { read, code } = jxGameFiles(new URL('..', import.meta.url));
@@ -98,4 +99,19 @@ test('the page is a bridge to the script the platform hosts, and the gate waits 
 test('the script obeys the room-script contract: no Node API, no wall clock, no randomness, no timer', () => {
   const s = code(read('src/room-script/main.ts'));
   assert.doesNotMatch(s, /from 'node:|require\(|Date\.now\(|Math\.random\(|setTimeout|setInterval/);
+});
+
+test('the wire: the room host rounds with the page\'s precision, and a round\'s match:phase goes through the framer', () => {
+  assert.equal(JX_NET_PRECISION, NETWORK_PRECISION, 'the export the room host reads is the game\'s one value');
+  const room = new roomScript();
+  const sent = [];
+  let now = 1_700_000_000_000.4;
+  Object.defineProperty(room, 'room', { value: { now: () => now } });
+  room.broadcast = (m) => sent.push(m);
+  room.sendPhase({ phase: 'playing', round: 1 });
+  now += 2000;
+  room.sendPhase({ phase: 'playing', round: 1 });
+  room.sendPhase({ phase: 'roundOver', round: 1 });
+  assert.deepEqual(sent.map((m) => [m.name, m.data.phase, m.data.seq]), [['match:phase', 'playing', 1], ['match:phase', 'playing', 1], ['match:phase', 'roundOver', 2]], 'seq moves only on a change');
+  assert.ok(sent.every((m) => Number.isInteger(m.data.now) && m.data.now === m.data.serverNow), 'one integer clock');
 });

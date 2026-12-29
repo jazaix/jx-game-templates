@@ -1,6 +1,11 @@
 // THE PAGE'S ONE PLATFORM CLIENT. The config is /jx.config.js (window.__JX_CONFIG__), which the SDK read at load:
 // the local key file in development, the platform's generated file on a published host.
 import { createJxClient, getConfig, JX_PLAYER_SCHEMA } from '@jazaix/jx-sdk-core';
+import { configureJxNetPrecision } from '@jazaix/jx-sdk-react';
+import { NETWORK_PRECISION } from '../shared/network.ts';
+
+// The game's wire precision (src/shared/network.ts), set before anything is sent.
+configureJxNetPrecision(NETWORK_PRECISION);
 
 let client: ReturnType<typeof createJxClient> | null = null;
 

@@ -16,8 +16,12 @@
 // verified account id, or null), this.keepPlaying(), this.log(...), this.endRound(), this.room.now() (room time).
 // No Node API, no Date.now() (this.room.now()), no Math.random(), no timer: deadlines are numbers on `this`. A method
 // that throws loses its own work, so bad input is dropped, never thrown on.
-import { JxRoomScript, defineJxBoard, type JxRoundRecord } from '@jazaix/jx-sdk-core/room-script';
+import { JxRoomScript, createJxMatchPhaseFramer, defineJxBoard, type JxRoundRecord } from '@jazaix/jx-sdk-core/room-script';
+import { NETWORK_PRECISION } from '../shared/network.ts';
 import { ROOM_STATE, ROOM_SYNC } from '../shared/room-events.ts';
+
+/** The game's wire precision (src/shared/network.ts), read by the platform's room host from this export. */
+export const JX_NET_PRECISION = NETWORK_PRECISION;
 
 /** This script's build, compared by the page's handshake when it knows its own (null: no comparison). */
 export const SCRIPT_BUILD = 'room-3';
@@ -46,6 +50,18 @@ export default class StarterRoom extends JxRoomScript {
   stretch = 0;
   /** True while the platform keeps this room playing with crew (jx.json settings.keepPlaying, off in this starter). */
   kept = false;
+  /**
+   * THE MATCH:PHASE FRAMER, for when this game grows rounds. A round game re-sends its whole `match:phase` frame every
+   * couple of seconds so a late screen never misses the clock; sent through the framer, a frame that did not change
+   * goes out as a tiny beat instead of the whole frame, and every change carries a higher `seq`. Add 'match:phase' to
+   * src/shared/room-events.ts, then: this.sendPhase({ phase: 'playing', round: 1, endsAt }).
+   */
+  phaseFramer = createJxMatchPhaseFramer();
+
+  /** Broadcast the round's `match:phase` frame through the framer (stamps serverNow, now and seq). */
+  sendPhase(frame: Record<string, unknown>) {
+    this.broadcast({ name: 'match:phase', data: this.phaseFramer.frame(frame, null, this.room.now()) });
+  }
 
   onStart() {
     this.kept = this.keepPlaying();
